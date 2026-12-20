@@ -65,10 +65,12 @@ img{display:block;max-width:100%}
 .chip{min-height:40px;padding:0 16px;border-radius:999px;border:1px solid var(--line);background:none;color:var(--ink);font-weight:700;font-size:14px}
 .chip[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:transparent}
 .rack-wrap{padding:36px max(16px,calc((100% - 1240px)/2)) 64px;background:linear-gradient(var(--bg) 0 0) top/100% 14px no-repeat,var(--bg)}
-.rack{display:grid;grid-template-columns:repeat(auto-fill,minmax(170px,1fr));gap:34px 18px;border-top:2px solid light-dark(#b4a596,#6a5d52);padding-top:22px;position:relative}
+.rack{display:grid;grid-template-columns:repeat(auto-fill,minmax(170px,1fr));gap:44px 18px;padding-top:30px;position:relative}
+/* Every row hangs on its own rail: each card draws its share of the rail (half the gap on each side) */
+.garment::after{content:"";position:absolute;top:-21px;left:-9px;right:-9px;height:2px;background:light-dark(#b4a596,#6a5d52);pointer-events:none}
 .garment{position:relative;background:var(--card);border:0;border-radius:8px;box-shadow:0 1px 2px rgba(0,0,0,.06),0 10px 22px -14px rgba(0,0,0,.35);padding:0;text-align:start;display:flex;flex-direction:column;justify-content:flex-start;align-items:stretch;overflow:visible;transition:transform .2s}
 .garment::before{content:"";position:absolute;top:-27px;left:50%;width:12px;height:27px;margin-left:-6px;border:1.5px solid light-dark(#b4a596,#6a5d52);border-bottom:0;border-radius:8px 8px 0 0}
-.garment:hover{transform:translateY(-4px)}
+.garment:hover{box-shadow:0 1px 2px rgba(0,0,0,.08),0 16px 28px -14px rgba(0,0,0,.45)}
 .garment .pic{position:relative;aspect-ratio:4/5;border-radius:8px 8px 0 0;overflow:hidden;background:light-dark(#f3ece5,#2a221d);display:grid;place-items:center}
 .garment .pic img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
 .garment .cap{padding:10px 12px 12px}
