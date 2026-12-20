@@ -58,7 +58,7 @@ img{display:block;max-width:100%}
 
 /* closet */
 .closet-head{padding:28px max(16px,calc((100% - 1240px)/2)) 22px;background:var(--grain);background-color:#2c1a11;color:#f3e6cf}
-.closet-head .back{display:inline-flex;align-items:center;min-height:44px;text-decoration:none;font-weight:700;opacity:.9}
+.closet-head .back,.notice .back{display:inline-flex;align-items:center;min-height:44px;text-decoration:none;font-weight:700;opacity:.9}
 .closet-head h1{font:700 clamp(40px,8vw,72px)/1.15 Cinzel,"Noto Sans TC",serif;letter-spacing:.04em;margin:8px 0 4px}
 .closet-head h1 span{display:inline-block;padding:0 .3em 0 .1em;background:var(--gold);-webkit-background-clip:text;background-clip:text;color:transparent}
 .closet-head h1 small{font:700 clamp(18px,3vw,24px)/1 "Noto Sans TC",sans-serif;color:#e9d6ae;margin-left:10px}
@@ -76,7 +76,6 @@ img{display:block;max-width:100%}
 .garment .cap{padding:10px 12px 12px}
 .garment b{display:block;font-size:15px;line-height:1.35}
 .garment small{display:block;color:var(--soft);font-size:13px;margin-top:2px}
-.tag{position:absolute;top:8px;right:8px;background:rgba(0,0,0,.72);color:#fff;font-size:12px;padding:2px 8px;border-radius:999px}
 .ph{display:grid;place-items:center;color:var(--soft)}
 .ph svg{width:46%;height:auto;opacity:.55}
 .empty{color:var(--soft);padding:24px 0}
@@ -107,3 +106,9 @@ img{display:block;max-width:100%}
 
 .foot{padding:24px max(16px,calc((100% - 1240px)/2));color:var(--soft);font-size:13px;border-top:1px solid var(--line)}
 @media(prefers-reduced-motion:reduce){*{transition:none!important}}
+.foot a{color:inherit;text-decoration:underline;text-underline-offset:3px;margin-left:6px}
+.notice{max-width:720px;margin:0 auto;padding:32px 20px 56px;line-height:1.8}
+.notice h1{font-size:clamp(26px,4vw,36px);margin:16px 0 12px}
+.notice h2{font-size:18px;margin:28px 0 6px}
+.notice p{margin:0 0 8px}
+.notice a:not(.back){color:inherit;text-decoration:underline;text-underline-offset:3px}

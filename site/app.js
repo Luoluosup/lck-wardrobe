@@ -73,7 +73,6 @@ function closet(p) {
   $('rack').innerHTML = shown.length ? shown.map(i => `
     <button class="garment" type="button" data-id="${esc(i.id)}">
       <div class="pic">${cover(i) ? `<img data-src="${esc(cover(i))}" alt="${esc(i.name)}">` : ph(i.type)}</div>
-      ${i.status && i.status !== '可購買' ? `<span class="tag">${esc(i.status)}</span>` : ''}
       <div class="cap"><b>${esc(i.brand || '品牌待查')}</b><small>${esc(i.item || i.name)}</small></div>
     </button>`).join('') : '<p class="empty">這個分類還沒有衣服。</p>';
   loadImgs($('rack'), slug(p.name));
@@ -87,7 +86,7 @@ function openItem(id) {
   $('dImg').innerHTML = shots(i.img, i.type);
   $('dPlayer').textContent = i.player;
   $('dName').textContent = i.name;
-  const facts = [['品牌', i.brand], ['款式', i.item], ['顏色', i.color], ['類型', typeZh(i.type)], ['販售狀態', i.status],
+  const facts = [['品牌', i.brand], ['款式', i.item], ['顏色', i.color], ['類型', typeZh(i.type)],
     ['出處', i.srcType], ['出處日期', i.srcDate], ['備註', i.note]].filter(f => f[1]);
   $('dFacts').innerHTML = facts.map(([k, v]) => `<div><dt>${esc(k)}</dt><dd>${esc(v)}</dd></div>`).join('');
   const links = [['看來源', safeUrl(i.srcUrl)], ['看整理貼文', safeUrl(i.post)]].filter(l => l[1]);
@@ -99,9 +98,11 @@ function openItem(id) {
 function route() {
   const h = decodeURIComponent(location.hash.slice(1));
   const p = DATA.players.find(x => slug(x.name) === h);
-  $('lobby').hidden = !!p;
+  const about = h === 'about';
+  $('lobby').hidden = !!p || about;
   $('closet').hidden = !p;
-  if (p) closet(p); else lobby();
+  $('about').hidden = !about;
+  if (p) closet(p); else if (!about) lobby();
   scrollTo(0, 0);
 }
 
@@ -118,7 +119,7 @@ document.addEventListener('click', e => {
 });
 addEventListener('hashchange', () => { filter = 'all'; route(); });
 addEventListener('claude:export', e => e.detail.setRows('#rack', DATA.items.map(i => ({
-  選手: i.player, 名稱: i.name, 品牌: i.brand, 款式: i.item, 類型: typeZh(i.type), 狀態: i.status, 出處: i.srcType, 日期: i.srcDate}))));
+  選手: i.player, 名稱: i.name, 品牌: i.brand, 款式: i.item, 類型: typeZh(i.type), 出處: i.srcType, 日期: i.srcDate}))));
 
 fetch('data.json').then(r => r.json()).then(d => { DATA = d; route(); })
   .catch(() => { $('lobbyStats').textContent = '衣櫃資料讀取失敗，請重新整理。'; });
