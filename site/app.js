@@ -10,8 +10,9 @@ const typeZh = t => TYPE_ZH[t] || t || '其他';
 // Display order of types (user's order; 帽 T / 睡衣 / 鞋子 slotted next to their closest neighbours)
 const TYPE_ORDER = ['Outer', 'Tee', 'Sweatshirt', 'Hoodie', 'Shirt', 'Knitwear', 'Pans', 'Pajamas', 'Shoes', 'Accessories', 'Others'];
 const typeRank = t => { const n = TYPE_ORDER.indexOf(t || 'Others'); return n < 0 ? TYPE_ORDER.length - 1 : n; };
+const cmp = (x, y) => (x || '').localeCompare(y || '', 'zh-Hant', {sensitivity: 'base'});
 const byTypeThenItem = (a, b) => typeRank(a.type) - typeRank(b.type)
-  || (a.item || a.name).localeCompare(b.item || b.name, 'zh-Hant', {sensitivity: 'base'});
+  || (!a.brand - !b.brand) || cmp(a.brand, b.brand) || cmp(a.item || a.name, b.item || b.name);
 
 // Simple line drawing shown when an item has no picture yet
 const SHAPES = {
