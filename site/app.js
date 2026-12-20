@@ -148,6 +148,6 @@ addEventListener('hashchange', () => { filter = 'all'; cfilter = 'all'; route();
 addEventListener('claude:export', e => e.detail.setRows('#rack', DATA.items.map(i => ({
   選手: i.player, 名稱: i.name, 品牌: i.brand, 款式: i.item, 類型: typeZh(i.type), 出處: i.srcType, 日期: i.srcDate}))));
 
-fetch('data.json').then(r => r.json()).then(d => { d.items.forEach(i => { i.colors = colorsOf(i); }); DATA = d; route(); })
+fetch('data.json', {cache: 'no-cache'}).then(r => r.json()).then(d => { d.items.forEach(i => { i.colors = colorsOf(i); }); DATA = d; route(); })
   .catch(() => { $('lobbyStats').textContent = '衣櫃資料讀取失敗，請重新整理。'; });
 }

@@ -114,8 +114,13 @@ def main(out):
     out = Path(out)
     shutil.rmtree(out, ignore_errors=True)
     (out / "img").mkdir(parents=True)
-    for f in ("index.html", "style.css", "app.js"):
+    for f in ("style.css", "app.js"):
         shutil.copy(ROOT / "site" / f, out / f)
+    # Version the CSS/JS links on every build so browsers never keep an old copy
+    ver = time.strftime("%Y%m%d%H%M%S")
+    html = (ROOT / "site" / "index.html").read_text(encoding="utf-8")
+    html = html.replace('href="style.css"', f'href="style.css?v={ver}"').replace('src="app.js"', f'src="app.js?v={ver}"')
+    (out / "index.html").write_text(html, encoding="utf-8")
     (out / ".nojekyll").touch()
     tmp = Path(tempfile.mkdtemp())
 
