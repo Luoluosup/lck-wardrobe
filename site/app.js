@@ -73,7 +73,7 @@ function lobby() {
         <div class="inside">${inside}</div>
         <div class="doors"><span class="door l"></span><span class="door r"></span></div>
       </div>
-      <p class="count">${mine.length} 件</p></a>`;
+      </a>`;
   };
   $('wardrobes').innerHTML = rows.map(r => `<div class="row">${r.map(card).join('')}</div>`).join('');
   loadImgs($('wardrobes'), 'covers');
@@ -85,9 +85,7 @@ function closet(p) {
   if (filter !== 'all' && !types.includes(filter)) filter = 'all';
   const colors = COLORS.map(c => c[0]).filter(c => mine.some(i => i.colors.includes(c)));
   if (cfilter !== 'all' && !colors.includes(cfilter)) cfilter = 'all';
-  $('closetName').innerHTML = `<span>${esc(p.name)}</span><small>的衣櫃</small>`;
-  const brands = new Set(mine.map(i => i.brand).filter(Boolean)).size;
-  $('closetStats').textContent = `${mine.length} 件同款，來自 ${brands} 個品牌`;
+  $('closetName').innerHTML = `<span>${esc(p.name)} 的場外裝備欄</span>`;
   $('chips').innerHTML = [['all', '全部'], ...types.map(t => [t, typeZh(t)])]
     .map(([v, l]) => `<button class="chip" type="button" data-type="${esc(v)}" aria-pressed="${v === filter}">${esc(l)}</button>`).join('');
   $('colorChips').innerHTML = colors.length ? [['all', '所有顏色'], ...colors.map(c => [c, c])]
