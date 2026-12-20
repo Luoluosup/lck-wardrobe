@@ -46,19 +46,29 @@ const findColors = t => {
 const colorsOf = i => [i.color, i.name, i.item].map(findColors).find(c => c.length) || [];
 const swatch = name => (COLORS.find(c => c[0] === name) || [])[1];
 
-// Small brass badges on each wardrobe's right door: one line icon per player, all drawn in one style
+// Brass badges on each wardrobe's right door: solid silhouettes, details cut out through a mask
+// Each entry: [filled shapes, holes cut out of them]
+const leaf = 'M12 10.4C9.8 8.9 8.5 7.5 8.5 5.8c0-1.3 1-2.2 2.1-2.2.7 0 1.1.3 1.4.8.3-.5.7-.8 1.4-.8 1.1 0 2.1.9 2.1 2.2 0 1.7-1.3 3.1-3.5 4.6z';
 const BADGES = {
-  Zeus: '<path d="M13.5 3 6.5 13.2h5L10.5 21l7-10.2h-5z"/>',
-  Oner: '<path d="M12 11.6C10 10.1 8.3 8.5 8.3 6.8c0-1.2.9-2 1.9-2 .8 0 1.4.4 1.8 1 .4-.6 1-1 1.8-1 1 0 1.9.8 1.9 2 0 1.7-1.7 3.3-3.7 4.8z" transform="rotate(45 12 12)"/><path d="M12 11.6C10 10.1 8.3 8.5 8.3 6.8c0-1.2.9-2 1.9-2 .8 0 1.4.4 1.8 1 .4-.6 1-1 1.8-1 1 0 1.9.8 1.9 2 0 1.7-1.7 3.3-3.7 4.8z" transform="rotate(135 12 12)"/><path d="M12 11.6C10 10.1 8.3 8.5 8.3 6.8c0-1.2.9-2 1.9-2 .8 0 1.4.4 1.8 1 .4-.6 1-1 1.8-1 1 0 1.9.8 1.9 2 0 1.7-1.7 3.3-3.7 4.8z" transform="rotate(225 12 12)"/><path d="M12 11.6C10 10.1 8.3 8.5 8.3 6.8c0-1.2.9-2 1.9-2 .8 0 1.4.4 1.8 1 .4-.6 1-1 1.8-1 1 0 1.9.8 1.9 2 0 1.7-1.7 3.3-3.7 4.8z" transform="rotate(315 12 12)"/><path d="M12 15.6c0 2 .8 3.8 2.6 5.2"/>',
-  Faker: '<path d="M6.8 5.4c0 4.2 2.3 6.9 5.2 6.9s5.2-2.7 5.2-6.9"/><path d="M6.8 5.4c2.5.2 4.5 1.8 5.2 4.2.6-2 1.8-3.4 3.4-4"/><path d="M9.5 6.3c.4-1.7 1.4-2.8 2.9-3.3 1.4.6 2.4 1.7 2.8 3"/><path d="M12 12.3V21"/><path d="M12 17.2c-1.9-.1-3.3-1-3.8-2.6 1.9 0 3.2.9 3.8 2.6z"/><path d="M12 15.8c1.7 0 3-.8 3.6-2.2-1.7 0-3 .8-3.6 2.2z"/>',
-  Peyz: '<path d="M12 4.4c1.4 0 2.4.8 3.2 2.1l4.1 7c1.6 2.8.1 6-3.1 6H7.8c-3.2 0-4.7-3.2-3.1-6l4.1-7c.8-1.3 1.8-2.1 3.2-2.1z"/><path d="M9 19.5v-7.3h6v7.3"/>',
-  Keria: '<path d="M12 20s-7.5-4.6-7.5-10A4.2 4.2 0 0 1 12 7.6 4.2 4.2 0 0 1 19.5 10c0 5.4-7.5 10-7.5 10z"/>',
-  Doran: '<path d="M4.8 10.2c0-3 3.2-5.2 7.2-5.2s7.2 2.2 7.2 5.2z"/><path d="M12 5V3"/><path d="M6.6 10.2c0 5 2.4 8.9 5.4 10.3 3-1.4 5.4-5.3 5.4-10.3"/>',
-  Peanut: '<g transform="rotate(-32 12 12)"><path d="M12 3c2.9 0 4.6 2.1 4.6 4.6 0 1.8-1 2.8-1 4.4s1 2.6 1 4.4c0 2.5-1.7 4.6-4.6 4.6s-4.6-2.1-4.6-4.6c0-1.8 1-2.8 1-4.4s-1-2.6-1-4.4C7.4 5.1 9.1 3 12 3z"/><path d="M10.8 6.4v1.2M12.4 9.4v1.2M11.4 14v1.2M10.8 17v1.2M13.2 17v1.2"/></g>',
-  Gumayusi: '<circle cx="7" cy="7.6" r="2.4"/><circle cx="17" cy="7.6" r="2.4"/><circle cx="12" cy="13.3" r="6.4"/><circle cx="12" cy="15.6" r="2.2"/><path d="M9.4 11.8h.01M14.6 11.8h.01M12 15v.01"/>',
+  Zeus: ['<path d="M14.2 1.8 4.6 13.6h6.2L9.2 22.2l10.2-12.4h-6.3z"/>', ''],
+  Oner: [[45, 135, 225, 315].map(r => `<path d="${leaf}" transform="rotate(${r} 12 12)"/>`).join('')
+        + '<path d="M11.3 13.6h1.4c0 3.2.6 5.6 2.1 7.4l-1 .9c-1.8-2.1-2.5-4.8-2.5-8.3z"/>', ''],
+  Faker: ['<path d="M6.2 8.4c0-2 1-3.5 2.4-4.2.6.8 1.3 1.2 2.1 1.2.3-1.1.8-1.8 1.3-2.2.5.4 1 1.1 1.3 2.2.8 0 1.5-.4 2.1-1.2 1.4.7 2.4 2.2 2.4 4.2 0 3.2-2.6 5.4-5.8 5.4s-5.8-2.2-5.8-5.4z"/>'
+        + '<path d="M11.3 13.4h1.4V22h-1.4z"/><path d="M11.6 18.2c-2.6.2-4.3-.9-5-2.9 2.6-.3 4.3.8 5 2.9z"/><path d="M12.4 16.8c2.4.1 4-1 4.6-2.8-2.4-.2-4 .9-4.6 2.8z"/>',
+        '<path d="M12.5 8.8c-.2-.7-1.2-.9-1.8-.4-.7.6-.5 1.8.5 2.2 1.1.4 2.4-.2 2.7-1.3.3-1.2-.6-2.5-2.1-2.6-1.5 0-2.7 1-2.9 2.4" fill="none" stroke="#000" stroke-width="1" stroke-linecap="round"/><path d="M7.4 11.2c1.3.7 2.8 1 4.6 1s3.3-.3 4.6-1" fill="none" stroke="#000" stroke-width=".9" stroke-linecap="round"/>'],
+  Peyz: ['<path d="M12 3.2c1.6 0 2.7.9 3.6 2.4l4.6 7.9c1.8 3.1.1 6.7-3.5 6.7H7.3c-3.6 0-5.3-3.6-3.5-6.7l4.6-7.9c.9-1.5 2-2.4 3.6-2.4z"/>', '<path d="M8.6 20.4v-7.2h6.8v7.2z"/>'],
+  Keria: ['<path d="M12 21.2S3.2 15.9 3.2 9.4A5 5 0 0 1 12 6.3a5 5 0 0 1 8.8 3.1c0 6.5-8.8 11.8-8.8 11.8z"/>', ''],
+  Doran: ['<path d="M11.2 2.2h1.6v3h-1.6z"/><path d="M4 10.6C4 6.8 7.5 4.4 12 4.4s8 2.4 8 6.2z"/><path d="M5.6 11.9h12.8c0 5-2.9 9-6.4 10.3-3.5-1.3-6.4-5.3-6.4-10.3z"/>', ''],
+  Peanut: ['<g transform="rotate(-30 12 12)"><path d="M12 1.8c3.2 0 5.3 2.3 5.3 5.1 0 2-2 3-2 5.1s2 3.1 2 5.1c0 2.8-2.1 5.1-5.3 5.1s-5.3-2.3-5.3-5.1c0-2 2-3 2-5.1s-2-3.1-2-5.1c0-2.8 2.1-5.1 5.3-5.1z"/></g>',
+          '<g transform="rotate(-30 12 12)" fill="none" stroke="#000" stroke-width="1.1" stroke-linecap="round"><path d="M10.4 5.4l1 1.4M13 7.2l.8 1.2M10.6 15.4l1 1.4M13.2 17l.8 1.2"/></g>'],
+  Gumayusi: ['<circle cx="6.4" cy="6.6" r="3.2"/><circle cx="17.6" cy="6.6" r="3.2"/><circle cx="12" cy="13.4" r="7.6"/>',
+            '<circle cx="9" cy="11.6" r="1"/><circle cx="15" cy="11.6" r="1"/><circle cx="12" cy="16" r="3" fill="none" stroke="#000" stroke-width="1"/><path d="M10.7 14.6h2.6L12 16.2z"/>'],
 };
-const badge = name => BADGES[name]
-  ? `<span class="door-badge" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">${BADGES[name]}</svg></span>` : '';
+const badge = name => {
+  const b = BADGES[name]; if (!b) return '';
+  const id = 'badge-' + slug(name);
+  return `<span class="door-badge" aria-hidden="true"><svg viewBox="0 0 24 24" fill="currentColor"><defs><mask id="${id}"><rect width="24" height="24" fill="#fff"/><g fill="#000">${b[1]}</g></mask></defs><g mask="url(#${id})">${b[0]}</g></svg></span>`;
+};
 
 let DATA = {players:[], items:[]};
 const cover = i => i.img[0] || i.src[0] || '';
