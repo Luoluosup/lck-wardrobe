@@ -87,7 +87,7 @@ function openItem(id) {
   $('dPlayer').textContent = i.player;
   $('dName').textContent = i.name;
   const facts = [['品牌', i.brand], ['款式', i.item], ['顏色', i.color], ['類型', typeZh(i.type)],
-    ['出處', i.srcType], ['出處日期', i.srcDate], ['備註', i.note]].filter(f => f[1]);
+    ['出處', i.origin || i.srcType], ['出處日期', i.srcDate], ['備註', i.note]].filter(f => f[1]);
   $('dFacts').innerHTML = facts.map(([k, v]) => `<div><dt>${esc(k)}</dt><dd>${esc(v)}</dd></div>`).join('');
   const links = [['看來源', safeUrl(i.srcUrl)], ['看整理貼文', safeUrl(i.post)]].filter(l => l[1]);
   $('dLinks').innerHTML = links.map(([l, u]) => `<a href="${esc(u)}" target="_blank" rel="noopener">${esc(l)} ↗</a>`).join('');

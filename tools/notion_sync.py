@@ -80,7 +80,7 @@ def prop_files(page, name):
 
 def page_images(page_id):
     """{'src': [urls], 'item': [urls]} from the 來源圖示 / 品項圖示 sections of a page."""
-    out, section, cursor = {"src": [], "item": []}, None, None
+    out, section, cursor = {"src": [], "item": [], "origin": ""}, None, None
     while True:
         q = f"?page_size=100" + (f"&start_cursor={cursor}" if cursor else "")
         res = call("GET", f"/blocks/{page_id}/children{q}")
@@ -89,6 +89,11 @@ def page_images(page_id):
             if t.startswith("heading_"):
                 text = "".join(x.get("plain_text", "") for x in b[t]["rich_text"])
                 section = "src" if "來源" in text else "item" if "品項" in text else None
+            elif t == "paragraph" and not out["origin"]:
+                # Submissions put the free-text source on the first line, e.g. 「來源出處：12 月 20 日直播」
+                text = "".join(x.get("plain_text", "") for x in b[t]["rich_text"]).strip()
+                if text.startswith("來源出處"):
+                    out["origin"] = text[4:].lstrip("：: ").strip()
             elif t == "image" and section:
                 img = b["image"]
                 url = img["file"]["url"] if img["type"] == "file" else img["external"]["url"]
@@ -132,6 +137,7 @@ def main(out):
             "note": prop(page, "備註"), "color": prop(page, "顏色"), "src": [], "img": [],
         }
         sources = page_images(page["id"])
+        rec["origin"] = sources["origin"]
         # Approved submissions keep their pictures in Files properties
         sources["src"] += [u for u in prop_files(page, "投稿來源圖") if u not in sources["src"]]
         sources["item"] += [u for u in prop_files(page, "投稿單品圖") if u not in sources["item"]]
