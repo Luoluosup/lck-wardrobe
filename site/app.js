@@ -115,7 +115,9 @@ function openItem(id) {
   $('dSrc').innerHTML = shots(i.src, i.type);
   $('dImg').innerHTML = shots(i.img, i.type);
   $('dPlayer').textContent = i.player;
-  $('dName').textContent = i.name;
+  // The player's name is already shown above, so drop it from the start of the item name
+  const short = i.name.replace(new RegExp('^\\s*' + i.player.replace(/[.*+?^${}()|[\]\\]/g, '\\$&') + '\\s+', 'i'), '').trim();
+  $('dName').textContent = short || i.name;
   const facts = [['品牌', i.brand], ['款式', i.item], ['顏色', i.color], ['類型', typeZh(i.type)],
     ['出處', i.origin || i.srcType], ['出處日期', i.srcDate], ['備註', i.note]].filter(f => f[1]);
   $('dFacts').innerHTML = facts.map(([k, v]) => `<div><dt>${esc(k)}</dt><dd>${esc(v)}</dd></div>`).join('');
