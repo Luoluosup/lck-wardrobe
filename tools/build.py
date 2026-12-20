@@ -168,7 +168,7 @@ def main(src, site):
         rec = {
             "id": pid, "name": name, "player": clean(r.get("選手")),
             "brand": clean(r.get("品牌名稱")), "item": clean(r.get("品項名稱")),
-            "type": clean(r.get("品項類型")), "status": clean(r.get("品項狀態")),
+            "type": clean(r.get("品項類型")),
             "srcType": clean(r.get("來源類型")), "srcDate": iso_date(clean(r.get("來源日期"))),
             "srcUrl": clean(r.get("來源連結")), "post": clean(r.get("社群貼文")),
             "note": clean(r.get("備註")), "src": [], "img": [],

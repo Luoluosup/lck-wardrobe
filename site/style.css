@@ -112,3 +112,8 @@ img{display:block;max-width:100%}
 .notice h2{font-size:18px;margin:28px 0 6px}
 .notice p{margin:0 0 8px}
 .notice a:not(.back){color:inherit;text-decoration:underline;text-underline-offset:3px}
+.chips.colors{margin-top:10px}
+.sw{display:inline-block;width:14px;height:14px;border-radius:50%;margin-right:6px;border:1px solid rgba(255,255,255,.55);vertical-align:-2px}
+.notice .contact{margin-top:28px;font-weight:700}
+.to-top{position:fixed;right:20px;bottom:24px;z-index:20;width:52px;height:52px;border-radius:50%;border:1px solid #c9a24f;background:#1a110b;color:#f0dcae;font-size:22px;font-weight:700;box-shadow:0 6px 18px rgba(0,0,0,.3);cursor:pointer}
+.to-top[hidden]{display:none}

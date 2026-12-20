@@ -19,9 +19,30 @@ const SHAPES = {
 const shape = t => `<svg viewBox="0 0 100 100" aria-hidden="true"><path d="${SHAPES[t] || SHAPES[t==='Hoodie'||t==='Sweatshirt'||t==='Knitwear'||t==='Shirt'||t==='Pajamas'?'Tee':t] || SHAPES.Tee}" fill="none" stroke="currentColor" stroke-width="3" stroke-linejoin="round"/></svg>`;
 const ph = t => `<div class="ph">${shape(t)}</div>`;
 
+// Colour filter: the Notion 顏色 field when filled, otherwise guessed from the Chinese name, then the product name
+const COLORS = [
+  ['黑', '#1d1d1d', /黑|\bblack\b|블랙|검정/i],
+  ['白', '#f7f5ef', /白|\bwhite\b|화이트|흰/i],
+  ['米／卡其', '#d9c7a3', /米白|米色|奶油|卡其|ivory|cream|beige|khaki|아이보리|카키|베이지/i],
+  ['灰', '#8c8c8c', /灰(?!狐)|\bgr[ae]y\b|charcoal|melange|그레이|차콜|회색/i],
+  ['藍', '#3d63a8', /藍|\bblue\b|navy|indigo|네이비|블루(?!종)/i],
+  ['綠', '#4f7a4a', /綠|\bgreen\b|\bmint\b|그린|민트/i],
+  ['紅', '#a8323a', /紅|\bred\b|burgundy|레드|버건디/i],
+  ['棕', '#7a5233', /棕|咖啡色|\bbrown\b|camel|브라운/i],
+  ['粉', '#e7a3b6', /粉|\bpink\b|핑크/i],
+  ['黃', '#e2b93b', /黃|\byellow\b|옐로/i],
+];
+const findColors = t => {
+  let hit = COLORS.filter(c => c[2].test(t || '')).map(c => c[0]);
+  if (/米白/.test(t)) hit = hit.filter(c => c !== '白');
+  return hit;
+};
+const colorsOf = i => [i.color, i.name, i.item].map(findColors).find(c => c.length) || [];
+const swatch = name => (COLORS.find(c => c[0] === name) || [])[1];
+
 let DATA = {players:[], items:[]};
 const cover = i => i.img[0] || i.src[0] || '';
-let filter = 'all';
+let filter = 'all', cfilter = 'all';
 const blobs = new Map();
 // Images come from packs/<name>.json (data URIs, needed inside the claude.ai viewer); img/ files are the fallback.
 const packs = {};
@@ -41,9 +62,7 @@ function lobby() {
   const {players, items} = DATA;
   const rows = (DATA.rows || [players.map(p => p.name)])
     .map(r => r.map(n => players.find(p => p.name === n)).filter(Boolean));
-  const shown = rows.flat();
-  const total = items.filter(i => shown.some(p => p.name === i.player)).length;
-  $('lobbyStats').textContent = `${shown.length} 位選手的衣櫃，共 ${total} 件同款。把滑鼠移到衣櫃上偷看，點進去逛逛。`;
+  $('lobbyStats').textContent = '把滑鼠移到衣櫃上偷看，點進去逛逛。';
   const card = p => {
     const mine = items.filter(i => i.player === p.name);
     const peek = mine.filter(cover).slice(0, 3);
@@ -64,17 +83,21 @@ function closet(p) {
   const mine = DATA.items.filter(i => i.player === p.name);
   const types = [...new Set(mine.map(i => i.type).filter(Boolean))];
   if (filter !== 'all' && !types.includes(filter)) filter = 'all';
+  const colors = COLORS.map(c => c[0]).filter(c => mine.some(i => i.colors.includes(c)));
+  if (cfilter !== 'all' && !colors.includes(cfilter)) cfilter = 'all';
   $('closetName').innerHTML = `<span>${esc(p.name)}</span><small>的衣櫃</small>`;
   const brands = new Set(mine.map(i => i.brand).filter(Boolean)).size;
   $('closetStats').textContent = `${mine.length} 件同款，來自 ${brands} 個品牌`;
   $('chips').innerHTML = [['all', '全部'], ...types.map(t => [t, typeZh(t)])]
     .map(([v, l]) => `<button class="chip" type="button" data-type="${esc(v)}" aria-pressed="${v === filter}">${esc(l)}</button>`).join('');
-  const shown = mine.filter(i => filter === 'all' || i.type === filter);
+  $('colorChips').innerHTML = colors.length ? [['all', '所有顏色'], ...colors.map(c => [c, c])]
+    .map(([v, l]) => `<button class="chip" type="button" data-color="${esc(v)}" aria-pressed="${v === cfilter}">${v === 'all' ? '' : `<i class="sw" style="background:${swatch(v)}"></i>`}${esc(l)}</button>`).join('') : '';
+  const shown = mine.filter(i => (filter === 'all' || i.type === filter) && (cfilter === 'all' || i.colors.includes(cfilter)));
   $('rack').innerHTML = shown.length ? shown.map(i => `
     <button class="garment" type="button" data-id="${esc(i.id)}">
       <div class="pic">${cover(i) ? `<img data-src="${esc(cover(i))}" alt="${esc(i.name)}">` : ph(i.type)}</div>
       <div class="cap"><b>${esc(i.brand || '品牌待查')}</b><small>${esc(i.item || i.name)}</small></div>
-    </button>`).join('') : '<p class="empty">這個分類還沒有衣服。</p>';
+    </button>`).join('') : '<p class="empty">這個條件還沒有衣服。</p>';
   loadImgs($('rack'), slug(p.name));
 }
 
@@ -110,6 +133,12 @@ $('chips').addEventListener('click', e => {
   const b = e.target.closest('.chip'); if (!b) return;
   filter = b.dataset.type; route();
 });
+$('colorChips').addEventListener('click', e => {
+  const b = e.target.closest('.chip'); if (!b) return;
+  cfilter = b.dataset.color; route();
+});
+addEventListener('scroll', () => { $('toTop').hidden = scrollY < 600; }, {passive: true});
+$('toTop').addEventListener('click', () => scrollTo({top: 0, behavior: 'smooth'}));
 $('rack').addEventListener('click', e => {
   const g = e.target.closest('.garment'); if (g) openItem(g.dataset.id);
 });
@@ -117,10 +146,10 @@ document.addEventListener('click', e => {
   if (e.target.closest('[data-close]')) e.target.closest('dialog').close();
   else if (e.target.tagName === 'DIALOG') e.target.close();   // click on backdrop
 });
-addEventListener('hashchange', () => { filter = 'all'; route(); });
+addEventListener('hashchange', () => { filter = 'all'; cfilter = 'all'; route(); });
 addEventListener('claude:export', e => e.detail.setRows('#rack', DATA.items.map(i => ({
   選手: i.player, 名稱: i.name, 品牌: i.brand, 款式: i.item, 類型: typeZh(i.type), 出處: i.srcType, 日期: i.srcDate}))));
 
-fetch('data.json').then(r => r.json()).then(d => { DATA = d; route(); })
+fetch('data.json').then(r => r.json()).then(d => { d.items.forEach(i => { i.colors = colorsOf(i); }); DATA = d; route(); })
   .catch(() => { $('lobbyStats').textContent = '衣櫃資料讀取失敗，請重新整理。'; });
 }

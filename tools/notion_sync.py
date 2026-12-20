@@ -131,7 +131,7 @@ def main(out):
         rec = {
             "id": pid, "name": name, "player": prop(page, "選手"),
             "brand": prop(page, "品牌名稱"), "item": prop(page, "品項名稱"),
-            "type": prop(page, "品項類型"), "status": prop(page, "品項狀態"),
+            "type": prop(page, "品項類型"),
             "srcType": prop(page, "來源類型"), "srcDate": prop(page, "來源日期"),
             "srcUrl": prop(page, "來源連結"), "post": prop(page, "社群貼文"),
             "note": prop(page, "備註"), "color": prop(page, "顏色"), "src": [], "img": [],
