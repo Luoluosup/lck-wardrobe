@@ -5,8 +5,13 @@ const slug = n => n.toLowerCase().replace(/[^a-z0-9]+/g, '-');
 const safeUrl = u => /^https:\/\//i.test(u || '') ? u : '';
 
 const TYPE_ZH = {Tee:'T 恤', Outer:'外套', Sweatshirt:'大學 T', Hoodie:'帽 T', Shirt:'襯衫', Pans:'褲子',
-  Accessories:'飾品', Shoes:'鞋子', Others:'其他', Knitwear:'針織', Pajamas:'睡衣'};
+  Accessories:'飾品', Shoes:'鞋子', Others:'其他', Knitwear:'針織衣', Pajamas:'睡衣'};
 const typeZh = t => TYPE_ZH[t] || t || '其他';
+// Display order of types (user's order; 帽 T / 睡衣 / 鞋子 slotted next to their closest neighbours)
+const TYPE_ORDER = ['Outer', 'Tee', 'Sweatshirt', 'Hoodie', 'Shirt', 'Knitwear', 'Pans', 'Pajamas', 'Shoes', 'Accessories', 'Others'];
+const typeRank = t => { const n = TYPE_ORDER.indexOf(t || 'Others'); return n < 0 ? TYPE_ORDER.length - 1 : n; };
+const byTypeThenItem = (a, b) => typeRank(a.type) - typeRank(b.type)
+  || (a.item || a.name).localeCompare(b.item || b.name, 'zh-Hant', {sensitivity: 'base'});
 
 // Simple line drawing shown when an item has no picture yet
 const SHAPES = {
@@ -81,7 +86,7 @@ function lobby() {
 
 function closet(p) {
   const mine = DATA.items.filter(i => i.player === p.name);
-  const types = [...new Set(mine.map(i => i.type).filter(Boolean))];
+  const types = [...new Set(mine.map(i => i.type).filter(Boolean))].sort((a, b) => typeRank(a) - typeRank(b));
   if (filter !== 'all' && !types.includes(filter)) filter = 'all';
   const colors = COLORS.map(c => c[0]).filter(c => mine.some(i => i.colors.includes(c)));
   if (cfilter !== 'all' && !colors.includes(cfilter)) cfilter = 'all';
@@ -149,6 +154,6 @@ addEventListener('hashchange', () => { filter = 'all'; cfilter = 'all'; route();
 addEventListener('claude:export', e => e.detail.setRows('#rack', DATA.items.map(i => ({
   選手: i.player, 名稱: i.name, 品牌: i.brand, 款式: i.item, 類型: typeZh(i.type), 出處: i.srcType, 日期: i.srcDate}))));
 
-fetch('data.json', {cache: 'no-cache'}).then(r => r.json()).then(d => { d.items.forEach(i => { i.colors = colorsOf(i); }); DATA = d; route(); })
+fetch('data.json', {cache: 'no-cache'}).then(r => r.json()).then(d => { d.items.forEach(i => { i.colors = colorsOf(i); }); d.items.sort(byTypeThenItem); DATA = d; route(); })
   .catch(() => { $('lobbyStats').textContent = '衣櫃資料讀取失敗，請重新整理。'; });
 }
