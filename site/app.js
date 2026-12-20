@@ -89,7 +89,8 @@ function closet(p) {
   $('chips').innerHTML = [['all', '全部'], ...types.map(t => [t, typeZh(t)])]
     .map(([v, l]) => `<button class="chip" type="button" data-type="${esc(v)}" aria-pressed="${v === filter}">${esc(l)}</button>`).join('');
   $('colorChips').innerHTML = colors.length ? [['all', '所有顏色'], ...colors.map(c => [c, c])]
-    .map(([v, l]) => `<button class="chip" type="button" data-color="${esc(v)}" aria-pressed="${v === cfilter}">${v === 'all' ? '' : `<i class="sw" style="background:${swatch(v)}"></i>`}${esc(l)}</button>`).join('') : '';
+    .map(([v, l]) => `<button class="dot${v === 'all' ? ' all' : ''}" type="button" data-color="${esc(v)}" aria-pressed="${v === cfilter}" aria-label="${esc(l)}" title="${esc(l)}"${v === 'all' ? '' : ` style="--c:${swatch(v)}"`}></button>`).join('')
+    + `<span class="dot-label">${esc(cfilter === 'all' ? '所有顏色' : '顏色：' + cfilter)}</span>` : '';
   const shown = mine.filter(i => (filter === 'all' || i.type === filter) && (cfilter === 'all' || i.colors.includes(cfilter)));
   $('rack').innerHTML = shown.length ? shown.map(i => `
     <button class="garment" type="button" data-id="${esc(i.id)}">
@@ -132,7 +133,7 @@ $('chips').addEventListener('click', e => {
   filter = b.dataset.type; route();
 });
 $('colorChips').addEventListener('click', e => {
-  const b = e.target.closest('.chip'); if (!b) return;
+  const b = e.target.closest('[data-color]'); if (!b) return;
   cfilter = b.dataset.color; route();
 });
 addEventListener('scroll', () => { $('toTop').hidden = scrollY < 600; }, {passive: true});

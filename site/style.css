@@ -110,8 +110,19 @@ img{display:block;max-width:100%}
 .notice h2{font-size:18px;margin:28px 0 6px}
 .notice p{margin:0 0 8px}
 .notice a:not(.back){color:inherit;text-decoration:underline;text-underline-offset:3px}
-.chips.colors{margin-top:10px}
-.sw{display:inline-block;width:14px;height:14px;border-radius:50%;margin-right:6px;border:1px solid rgba(255,255,255,.55);vertical-align:-2px}
 .notice .contact{margin-top:28px;font-weight:700}
 .to-top{position:fixed;right:20px;bottom:24px;z-index:20;width:52px;height:52px;border-radius:50%;border:1px solid #c9a24f;background:#1a110b;color:#f0dcae;font-size:22px;font-weight:700;box-shadow:0 6px 18px rgba(0,0,0,.3);cursor:pointer}
 .to-top[hidden]{display:none}
+/* Type filter: text tabs with a gold underline */
+.chips.tabs{gap:4px 22px;border-bottom:1px solid rgba(201,162,79,.35)}
+.tabs .chip{min-height:44px;padding:0 2px;border:0;border-bottom:3px solid transparent;border-radius:0;margin-bottom:-1px;background:none;color:#e9d6ae;opacity:.7;font-size:15px}
+.tabs .chip:hover{opacity:1}
+.tabs .chip[aria-pressed=true]{background:none;color:#f3dca0;opacity:1;border-bottom-color:#d9b25a}
+/* Colour filter: round swatches, the chosen one ringed in gold */
+.dots{display:flex;flex-wrap:wrap;align-items:center;gap:6px;margin-top:14px}
+.dot{width:36px;height:36px;padding:0;border:0;border-radius:50%;background:none;display:grid;place-items:center;cursor:pointer}
+.dot::before{content:"";width:22px;height:22px;border-radius:50%;background:var(--c);box-shadow:inset 0 0 0 1px rgba(255,255,255,.35);transition:transform .15s}
+.dot.all::before{background:conic-gradient(#a8323a,#e2b93b,#4f7a4a,#3d63a8,#e7a3b6,#a8323a)}
+.dot:hover::before{transform:scale(1.12)}
+.dot[aria-pressed=true]{box-shadow:0 0 0 2px #e8c066}
+.dot-label{margin-left:8px;color:#e9d6ae;font-size:14px;font-weight:700}
