@@ -138,6 +138,7 @@ function openItem(id) {
   const links = [['看來源', safeUrl(i.srcUrl)], ['看整理貼文', safeUrl(i.post)]].filter(l => l[1]);
   $('dLinks').innerHTML = links.map(([l, u]) => `<a href="${esc(u)}" target="_blank" rel="noopener">${esc(l)} ↗</a>`).join('');
   loadImgs($('detail'), slug(i.player));
+  document.documentElement.classList.add('locked');   // keep the page behind still while the item is open
   $('detail').showModal();
 }
 
@@ -169,6 +170,7 @@ document.addEventListener('click', e => {
   if (e.target.closest('[data-close]')) e.target.closest('dialog').close();
   else if (e.target.tagName === 'DIALOG') e.target.close();   // click on backdrop
 });
+$('detail').addEventListener('close', () => document.documentElement.classList.remove('locked'));
 addEventListener('hashchange', () => { filter = 'all'; cfilter = 'all'; route(); });
 addEventListener('claude:export', e => e.detail.setRows('#rack', DATA.items.map(i => ({
   選手: i.player, 名稱: i.name, 品牌: i.brand, 款式: i.item, 類型: typeZh(i.type), 出處: i.srcType, 日期: i.srcDate}))));

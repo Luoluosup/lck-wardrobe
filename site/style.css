@@ -88,7 +88,7 @@ img{display:block;max-width:100%}
 .empty{color:var(--soft);padding:24px 0}
 
 /* detail */
-.sheet{width:min(980px,calc(100% - 24px));max-height:calc(100dvh - 24px);border:0;border-radius:16px;padding:0;background:var(--card);color:var(--ink);overflow:auto}
+.sheet{overscroll-behavior:contain;-webkit-overflow-scrolling:touch;width:min(980px,calc(100% - 24px));max-height:calc(100dvh - 24px);border:0;border-radius:16px;padding:0;background:var(--card);color:var(--ink);overflow:auto}
 .sheet::backdrop{background:rgba(12,9,7,.66)}
 .sheet.small{width:min(460px,calc(100% - 24px));padding:28px 24px 24px}
 .sheet.small h2{margin:0 0 10px;font-size:24px}
@@ -139,3 +139,4 @@ img{display:block;max-width:100%}
 .door-badge{position:absolute;top:18%;left:50%;width:30px;height:30px;display:grid;place-items:center;border-radius:50%;background:rgba(20,16,13,.55);border:1px solid rgba(168,135,79,.45);color:rgba(212,181,126,.9);box-shadow:0 2px 4px rgba(0,0,0,.32);transform:translateX(-50%) rotate(-3deg);backface-visibility:hidden;z-index:1}
 .door-badge svg{width:16px;height:16px;display:block}
 @media(max-width:600px){.door-badge{width:24px;height:24px}.door-badge svg{width:13px;height:13px}}
+html.locked,html.locked body{overflow:hidden;overscroll-behavior:none}
