@@ -87,7 +87,7 @@ function openItem(id) {
   $('dImg').innerHTML = shots(i.img, i.type);
   $('dPlayer').textContent = i.player;
   $('dName').textContent = i.name;
-  const facts = [['品牌', i.brand], ['款式', i.item], ['類型', typeZh(i.type)], ['販售狀態', i.status],
+  const facts = [['品牌', i.brand], ['款式', i.item], ['顏色', i.color], ['類型', typeZh(i.type)], ['販售狀態', i.status],
     ['出處', i.srcType], ['出處日期', i.srcDate], ['備註', i.note]].filter(f => f[1]);
   $('dFacts').innerHTML = facts.map(([k, v]) => `<div><dt>${esc(k)}</dt><dd>${esc(v)}</dd></div>`).join('');
   const links = [['看來源', safeUrl(i.srcUrl)], ['看整理貼文', safeUrl(i.post)]].filter(l => l[1]);
@@ -116,7 +116,6 @@ document.addEventListener('click', e => {
   if (e.target.closest('[data-close]')) e.target.closest('dialog').close();
   else if (e.target.tagName === 'DIALOG') e.target.close();   // click on backdrop
 });
-$('submitBtn').addEventListener('click', () => $('submitDlg').showModal());
 addEventListener('hashchange', () => { filter = 'all'; route(); });
 addEventListener('claude:export', e => e.detail.setRows('#rack', DATA.items.map(i => ({
   選手: i.player, 名稱: i.name, 品牌: i.brand, 款式: i.item, 類型: typeZh(i.type), 狀態: i.status, 出處: i.srcType, 日期: i.srcDate}))));

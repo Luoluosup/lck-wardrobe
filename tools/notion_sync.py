@@ -70,6 +70,14 @@ def prop(page, name):
     return ""
 
 
+def prop_files(page, name):
+    """URLs from a Files property (submissions upload pictures there)."""
+    p = page["properties"].get(name)
+    if not p or p["type"] != "files":
+        return []
+    return [f["file"]["url"] if f["type"] == "file" else f["external"]["url"] for f in p["files"]]
+
+
 def page_images(page_id):
     """{'src': [urls], 'item': [urls]} from the 來源圖示 / 品項圖示 sections of a page."""
     out, section, cursor = {"src": [], "item": []}, None, None
@@ -121,9 +129,12 @@ def main(out):
             "type": prop(page, "品項類型"), "status": prop(page, "品項狀態"),
             "srcType": prop(page, "來源類型"), "srcDate": prop(page, "來源日期"),
             "srcUrl": prop(page, "來源連結"), "post": prop(page, "社群貼文"),
-            "note": prop(page, "備註"), "src": [], "img": [],
+            "note": prop(page, "備註"), "color": prop(page, "顏色"), "src": [], "img": [],
         }
         sources = page_images(page["id"])
+        # Approved submissions keep their pictures in Files properties
+        sources["src"] += [u for u in prop_files(page, "投稿來源圖") if u not in sources["src"]]
+        sources["item"] += [u for u in prop_files(page, "投稿單品圖") if u not in sources["item"]]
         extra = ROOT / "extra" / name
         local = {"src": [], "item": []}
         if extra.is_dir():
