@@ -72,8 +72,10 @@ function lobby() {
   const card = p => {
     const mine = items.filter(i => i.player === p.name);
     const peek = mine.filter(cover).slice(0, 6);
-    const inside = peek.length ? peek.map((i, n) => `<img data-src="${esc(cover(i))}" alt=""${n ? '' : ' class="on"'}>`).join('')
-                               : mine.slice(0, 1).map(i => ph(i.type)).join('');
+    // The row is written twice so the leftward scroll can loop without a seam
+    const strip = peek.map(i => `<img data-src="${esc(cover(i))}" alt="">`).join('');
+    const inside = peek.length ? `<div class="track" style="--dur:${peek.length * 2.8}s">${strip}${strip}</div>`
+                               : mine.slice(0, 3).map(i => ph(i.type)).join('');
     return `<a class="wardrobe" href="#${esc(slug(p.name))}" aria-label="${esc(p.name)} 的衣櫃，${mine.length} 件">
       <div class="cab"><span class="plate"><span>${esc(p.name)}</span></span>
         <div class="inside">${inside}</div>
@@ -83,20 +85,6 @@ function lobby() {
   };
   $('wardrobes').innerHTML = rows.map(r => `<div class="row">${r.map(card).join('')}</div>`).join('');
   loadImgs($('wardrobes'), 'covers');
-  // While a wardrobe is hovered, its clothes take turns in front, one large picture at a time
-  for (const w of $('wardrobes').querySelectorAll('.wardrobe')) {
-    let timer;
-    const pics = [...w.querySelectorAll('.inside img')];
-    const show = n => pics.forEach((im, k) => im.classList.toggle('on', k === n));
-    const start = () => {
-      if (timer || pics.length < 2 || matchMedia('(prefers-reduced-motion: reduce)').matches) return;
-      let n = 0;
-      timer = setInterval(() => show(n = (n + 1) % pics.length), 1800);
-    };
-    const stop = () => { clearInterval(timer); timer = null; show(0); };
-    w.addEventListener('mouseenter', start); w.addEventListener('focus', start);
-    w.addEventListener('mouseleave', stop); w.addEventListener('blur', stop);
-  }
 }
 
 function closet(p) {
