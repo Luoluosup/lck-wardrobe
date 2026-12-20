@@ -42,7 +42,10 @@ img{display:block;max-width:100%}
 .cab::after{content:"";position:absolute;left:8%;right:8%;bottom:-8px;height:8px;background:#2a1b12;border-radius:0 0 4px 4px}
 .inside{position:absolute;inset:12px 10px 18px;border-radius:4px;background:#1c140f;overflow:hidden;display:flex;align-items:flex-start;justify-content:center;gap:4px;padding:18px 6px 6px}
 .inside::before{content:"";position:absolute;top:10px;left:6px;right:6px;height:1.5px;border-radius:1px;background:#a3968a}
-.inside img,.inside .ph{width:31%;aspect-ratio:3/4;object-fit:cover;border-radius:3px;background:#e9e1d8}
+.inside img,.inside .ph{position:absolute;left:10%;right:10%;top:22px;bottom:12px;width:80%;height:calc(100% - 34px);object-fit:cover;border-radius:4px;background:#e9e1d8;box-shadow:0 8px 16px -8px rgba(0,0,0,.6)}
+/* Slow slideshow: the picture in front fades in and drifts a little larger */
+.inside img{opacity:0;transform:scale(.96);transition:opacity .9s ease,transform 2.6s ease}
+.inside img.on{opacity:1;transform:scale(1.03)}
 .doors{position:absolute;inset:12px 10px 18px;display:flex;transform-style:preserve-3d}
 .door{flex:1;background:var(--grain);border:1px solid rgba(0,0,0,.35);box-shadow:inset 0 0 22px rgba(0,0,0,.28);transition:transform .55s cubic-bezier(.3,.7,.2,1);position:relative}
 .door::before{content:"";position:absolute;inset:10% 14%;border:1px solid rgba(0,0,0,.22);border-radius:2px;box-shadow:inset 0 1px 0 rgba(255,255,255,.04)}
