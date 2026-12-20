@@ -8,7 +8,7 @@ Writes _site/index.html, style.css, app.js (copied from site/), data.json and im
 Rows whose 狀態 is in build.HIDDEN_STATUS (待審核) are left out. 購買連結 is never published.
 Extra pictures in extra/<名稱>/ are merged in, the same way build.py does it.
 """
-import json, os, shutil, sys, tempfile, time, urllib.error, urllib.request
+import hashlib, json, os, shutil, sys, tempfile, time, urllib.error, urllib.request
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
@@ -164,7 +164,9 @@ def main(out):
                 fn = f"{pid}-{kind}-{n}.jpg"
                 try:
                     save_image(f, out / "img" / fn)
-                    rec[key].append("img/" + fn)
+                    # Content hash in the URL: a replaced picture gets a new address, so no browser shows the old one
+                    digest = hashlib.md5((out / "img" / fn).read_bytes()).hexdigest()[:10]
+                    rec[key].append(f"img/{fn}?v={digest}")
                 except Exception as e:
                     failed.append(f"{name}: {e}")
         items.append(rec)
