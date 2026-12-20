@@ -46,6 +46,20 @@ const findColors = t => {
 const colorsOf = i => [i.color, i.name, i.item].map(findColors).find(c => c.length) || [];
 const swatch = name => (COLORS.find(c => c[0] === name) || [])[1];
 
+// Small brass badges on each wardrobe's right door: one line icon per player, all drawn in one style
+const BADGES = {
+  Zeus: '<path d="M13.5 3 6.5 13.2h5L10.5 21l7-10.2h-5z"/>',
+  Oner: '<path d="M12 11.6C10 10.1 8.3 8.5 8.3 6.8c0-1.2.9-2 1.9-2 .8 0 1.4.4 1.8 1 .4-.6 1-1 1.8-1 1 0 1.9.8 1.9 2 0 1.7-1.7 3.3-3.7 4.8z" transform="rotate(45 12 12)"/><path d="M12 11.6C10 10.1 8.3 8.5 8.3 6.8c0-1.2.9-2 1.9-2 .8 0 1.4.4 1.8 1 .4-.6 1-1 1.8-1 1 0 1.9.8 1.9 2 0 1.7-1.7 3.3-3.7 4.8z" transform="rotate(135 12 12)"/><path d="M12 11.6C10 10.1 8.3 8.5 8.3 6.8c0-1.2.9-2 1.9-2 .8 0 1.4.4 1.8 1 .4-.6 1-1 1.8-1 1 0 1.9.8 1.9 2 0 1.7-1.7 3.3-3.7 4.8z" transform="rotate(225 12 12)"/><path d="M12 11.6C10 10.1 8.3 8.5 8.3 6.8c0-1.2.9-2 1.9-2 .8 0 1.4.4 1.8 1 .4-.6 1-1 1.8-1 1 0 1.9.8 1.9 2 0 1.7-1.7 3.3-3.7 4.8z" transform="rotate(315 12 12)"/><path d="M12 15.6c0 2 .8 3.8 2.6 5.2"/>',
+  Faker: '<path d="M12 3.8c3.2 0 5.2 2.3 5.2 4.9 0 2.7-2.3 4.5-5.2 4.5s-5.2-1.8-5.2-4.5c0-2.6 2-4.9 5.2-4.9z"/><path d="M12.6 8.9c-.1-.8-1.2-1.1-1.9-.5-.8.7-.6 2.1.5 2.6 1.2.5 2.7-.1 3-1.3.3-1.2-.7-2.6-2.3-2.6-1 0-1.7.4-2.2 1"/><path d="M12 13.2V21"/><path d="M12 17.6c-2.4 0-3.8-1.2-4-3 2.1 0 3.5 1 4 3z"/>',
+  Peyz: '<circle cx="6" cy="9.2" r="3.2"/><circle cx="18" cy="9.2" r="3.2"/><circle cx="12" cy="13.2" r="6"/><path d="M12 12.2c1 0 1.6.9 1.6 2s-.7 2-1.6 2-1.6-.9-1.6-2 .6-2 1.6-2z"/><path d="M9.2 11.6h.01M14.8 11.6h.01"/>',
+  Keria: '<path d="M12 20s-7.5-4.6-7.5-10A4.2 4.2 0 0 1 12 7.6 4.2 4.2 0 0 1 19.5 10c0 5.4-7.5 10-7.5 10z"/>',
+  Doran: '<path d="M4.8 10.2c0-3 3.2-5.2 7.2-5.2s7.2 2.2 7.2 5.2z"/><path d="M12 5V3"/><path d="M6.6 10.2c0 5 2.4 8.9 5.4 10.3 3-1.4 5.4-5.3 5.4-10.3"/>',
+  Peanut: '<path d="M12 3.5c2.5 0 4.1 1.9 4.1 4.2 0 1.6-.9 2.7-.9 4.3s.9 2.7.9 4.3c0 2.3-1.7 4.2-4.1 4.2s-4.1-1.9-4.1-4.2c0-1.6.9-2.7.9-4.3s-.9-2.7-.9-4.3C7.9 5.4 9.5 3.5 12 3.5z"/><path d="M11 7.6h2M11 16.4h2"/>',
+  Gumayusi: '<circle cx="7" cy="7.6" r="2.4"/><circle cx="17" cy="7.6" r="2.4"/><circle cx="12" cy="13.3" r="6.4"/><circle cx="12" cy="15.6" r="2.2"/><path d="M9.4 11.8h.01M14.6 11.8h.01M12 15v.01"/>',
+};
+const badge = name => BADGES[name]
+  ? `<span class="door-badge" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">${BADGES[name]}</svg></span>` : '';
+
 let DATA = {players:[], items:[]};
 const cover = i => i.img[0] || i.src[0] || '';
 let filter = 'all', cfilter = 'all';
@@ -79,7 +93,7 @@ function lobby() {
     return `<a class="wardrobe" href="#${esc(slug(p.name))}" aria-label="${esc(p.name)} 的衣櫃，${mine.length} 件">
       <div class="cab"><span class="plate"><span>${esc(p.name)}</span></span>
         <div class="inside">${inside}</div>
-        <div class="doors"><span class="door l"></span><span class="door r"></span></div>
+        <div class="doors"><span class="door l"></span><span class="door r">${badge(p.name)}</span></div>
       </div>
       </a>`;
   };

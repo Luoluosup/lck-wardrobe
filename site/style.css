@@ -135,3 +135,7 @@ img{display:block;max-width:100%}
 .dot:hover::before{transform:scale(1.12)}
 .dot[aria-pressed=true]{box-shadow:0 0 0 1.5px var(--ink)}
 .dot-label{margin-left:8px;color:var(--soft);font-size:14px;font-weight:500;line-height:36px;white-space:nowrap}
+/* Player badge stuck on the right door, turning with it when it opens */
+.door-badge{position:absolute;top:18%;left:50%;width:30px;height:30px;display:grid;place-items:center;border-radius:50%;background:rgba(20,16,13,.55);border:1px solid rgba(168,135,79,.45);color:rgba(212,181,126,.9);box-shadow:0 2px 4px rgba(0,0,0,.32);transform:translateX(-50%) rotate(-3deg);backface-visibility:hidden;z-index:1}
+.door-badge svg{width:16px;height:16px;display:block}
+@media(max-width:600px){.door-badge{width:24px;height:24px}.door-badge svg{width:13px;height:13px}}
