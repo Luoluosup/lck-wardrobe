@@ -68,7 +68,7 @@ function lobby() {
   const {players, items} = DATA;
   const rows = (DATA.rows || [players.map(p => p.name)])
     .map(r => r.map(n => players.find(p => p.name === n)).filter(Boolean));
-  $('lobbyStats').textContent = '把滑鼠移到衣櫃上偷看，點進去逛逛。';
+  $('lobbyStats').textContent = '挑一座衣櫃，看看選手下班後穿什麼。';
   const card = p => {
     const mine = items.filter(i => i.player === p.name);
     const peek = mine.filter(cover).slice(0, 3);
@@ -101,8 +101,8 @@ function closet(p) {
   $('rack').innerHTML = shown.length ? shown.map(i => `
     <button class="garment" type="button" data-id="${esc(i.id)}">
       <div class="pic">${cover(i) ? `<img data-src="${esc(cover(i))}" alt="${esc(i.name)}">` : ph(i.type)}</div>
-      <div class="cap"><b>${esc(i.brand || '品牌待查')}</b><small>${esc(i.item || i.name)}</small></div>
-    </button>`).join('') : '<p class="empty">這個條件還沒有衣服。</p>';
+      <div class="cap"><b>${esc(i.brand || '品牌確認中')}</b><small>${esc(i.item || i.name)}</small></div>
+    </button>`).join('') : '<p class="empty">這個條件下還沒有收錄，換個篩選看看？</p>';
   loadImgs($('rack'), slug(p.name));
 }
 
