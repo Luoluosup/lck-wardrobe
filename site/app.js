@@ -38,7 +38,8 @@ const TYPE_NAMES = {
 const COLOR_EN = {'黑':'Black', '白':'White', '米／卡其':'Beige / Khaki', '灰':'Grey', '藍':'Blue', '綠':'Green',
   '紅':'Red', '棕':'Brown', '粉':'Pink', '黃':'Yellow'};
 const SOURCE_EN = {'直播':'Livestream', '選手社群':"Player's social media", '官方社群':'Official social media',
-  '官方影片':'Official video', '官方活動':'Official event', '飯拍':'Fan photo'};
+  '官方影片':'Official video', '官方活動':'Official event', '飯拍':'Fan photo',
+  '會員內容':'Members-only content', '線下活動':'Offline event'};
 const pickLang = () => {
   const q = new URLSearchParams(location.search).get('lang');
   if (q === 'en' || q === 'zh') return q;
