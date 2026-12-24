@@ -15,6 +15,7 @@ const STRINGS = {
     empty: '這個條件下還沒有收錄，換個篩選看看？', spotted: '來源畫面', item: '同款單品',
     fBrand: '品牌', fStyle: '款式', fColor: '顏色', fType: '類型', fSource: '出處', fDate: '出處日期', fNote: '備註',
     viewSource: '看來源', viewPost: '看整理貼文', close: '關閉', toTop: '回到頁面頂部',
+    search: 'LCK 職業選手日常穿搭的同款資料庫網站。首頁是一座擺滿衣櫃的大廳，每個衣櫃掛著選手名牌，點進去可以看該選手穿過的衣服，再點單品就能看到來源畫面對照、品牌、款式與出處。類似時尚型錄、明星同款圖鑑。',
     foot: '不定期更新選手私服資訊，由粉絲非營利整理，資料與圖片僅供同款參考，有誤也歡迎指正。', disclaimer: '免責聲明', contact: '聯繫我們：Threads',
   },
   en: {
@@ -23,9 +24,10 @@ const STRINGS = {
     loadFail: "Couldn't load the wardrobes. Please refresh the page.", back: '← Back to the lobby', closet: n => `${n}'s Off-Duty Locker`,
     wardrobeLabel: (n, k) => `${n}'s wardrobe, ${k} items`, typeFilter: 'Filter by type', colorFilter: 'Filter by colour',
     all: 'All', allColors: 'All colours', colorIs: c => 'Colour: ' + c, brandTbc: 'Brand TBC',
-    empty: 'Nothing here yet. Try another filter?', spotted: 'Spotted in', item: 'The item',
+    empty: 'Nothing here yet. Try another filter?', spotted: 'Source photo', item: 'The matching item',
     fBrand: 'Brand', fStyle: 'Style', fColor: 'Colour', fType: 'Type', fSource: 'Source', fDate: 'Date', fNote: 'Note',
-    viewSource: 'View source', viewPost: 'View post', close: 'Close', toTop: 'Back to top',
+    viewSource: 'View source', viewPost: 'View the write-up', close: 'Close', toTop: 'Back to top',
+    search: "A fan-made catalogue of the off-duty outfits LCK pro players wear. The home page is a lobby of wardrobes, one per player with a nameplate; open one to browse that player's clothes, then open an item to compare the source photo with the matching product, its brand, style and source.",
     foot: "Players' off-duty outfits, updated now and then by fans on a non-profit basis. Info and pictures are for reference only; corrections are always welcome.", disclaimer: 'Disclaimer', contact: 'Contact: Threads',
   },
 };
@@ -47,10 +49,31 @@ const pickLang = () => {
   return /^zh/i.test(navigator.language || '') ? 'zh' : 'en';
 };
 let lang = pickLang();
+let loadFailed = false;
 const T = () => STRINGS[lang];
 const typeZh = t => TYPE_NAMES[lang][t] || t || TYPE_NAMES[lang].Others;
 const colorName = c => lang === 'en' ? (COLOR_EN[c] || c) : c;
 const sourceName = s => lang === 'en' ? (SOURCE_EN[s] || s) : s;
+// Colour field (Notion 顏色) holds English words; the Chinese view shows them in Chinese, the English view as written
+const COLOR_ZH = {black:'黑色', white:'白色', gray:'灰色', grey:'灰色', ivory:'象牙白', beige:'米色', cream:'奶油色',
+  khaki:'卡其色', navy:'深藍色', blue:'藍色', 'sky blue':'天空藍', green:'綠色', mint:'薄荷綠', red:'紅色', burgundy:'酒紅色',
+  brown:'棕色', camel:'駝色', pink:'粉色', yellow:'黃色', orange:'橘色', purple:'紫色', charcoal:'炭灰色', silver:'銀色', gold:'金色'};
+const colorField = c => !c ? '' : lang === 'en' ? c
+  : c.split(/\s*[,/、]\s*/).map(w => COLOR_ZH[w.trim().toLowerCase()] || w.trim()).join('、');
+// English view never shows Chinese product names: keep the English words, brand names and style codes
+// already in 品項名稱; when nothing usable is left, fall back to brand + type
+const HAN = /[\u3400-\u4dbf\u4e00-\u9fff\u3000-\u303f\uff00-\uffef]/;
+const COLOR_WORDS = /^(black|white|gr[ae]y|ivory|beige|cream|khaki|navy|blue|green|red|brown|pink|yellow|charcoal|mint|burgundy)$/i;
+const enItem = i => {
+  const raw = i.item || '';
+  if (raw && !HAN.test(raw)) return raw;
+  const words = raw.replace(/T\s*恤/g, ' ').replace(new RegExp(HAN.source, 'g'), ' ')
+    .split(/[\s_\[\]()]+/).map(w => w.replace(/^[-.,:;]+|[-.,:;]+$/g, ''))
+    .filter(w => w.length > 1 && !/^\d{1,2}$/.test(w));
+  const useful = words.some(w => !COLOR_WORDS.test(w) && (/[A-Za-z]{3}/.test(w) || /\d/.test(w) && /[A-Za-z]/.test(w) || /[\uac00-\ud7af]/.test(w)));
+  return useful ? words.join(' ') : [i.brand, TYPE_NAMES.en[i.type] || TYPE_NAMES.en.Others].filter(Boolean).join(' ');
+};
+const cardSub = i => lang === 'en' ? enItem(i) : (i.item || i.name);
 // Display order of types (user's order; 帽 T / 睡衣 / 鞋子 slotted next to their closest neighbours)
 const TYPE_ORDER = ['Outer', 'Tee', 'Sweatshirt', 'Hoodie', 'Shirt', 'Knitwear', 'Pans', 'Pajamas', 'Shoes', 'Accessories', 'Others'];
 const typeRank = t => { const n = TYPE_ORDER.indexOf(t || 'Others'); return n < 0 ? TYPE_ORDER.length - 1 : n; };
@@ -171,7 +194,7 @@ function closet(p) {
   $('rack').innerHTML = shown.length ? shown.map(i => `
     <button class="garment" type="button" data-id="${esc(i.id)}">
       <div class="pic">${cover(i) ? `<img data-src="${esc(cover(i))}" alt="${esc(i.name)}">` : ph(i.type)}</div>
-      <div class="cap"><b>${esc(i.brand || T().brandTbc)}</b><small>${esc(i.item || i.name)}</small></div>
+      <div class="cap"><b>${esc(i.brand || T().brandTbc)}</b><small>${esc(cardSub(i))}</small></div>
     </button>`).join('') : `<p class="empty">${esc(T().empty)}</p>`;
   loadImgs($('rack'), slug(p.name));
 }
@@ -187,9 +210,9 @@ function openItem(id) {
   const short = i.name.replace(new RegExp('^\\s*' + i.player.replace(/[.*+?^${}()|[\]\\]/g, '\\$&') + '\\s+', 'i'), '').trim();
   const t = T(), en = lang === 'en';
   // English view: the product name (usually English already) is the title; notes show only when an English one exists
-  $('dName').textContent = en ? (i.item || short || i.name) : (short || i.name);
+  $('dName').textContent = en ? enItem(i) : (short || i.name);
   const facts = [[t.fBrand, i.brand], [t.fStyle, en ? '' : i.item],
-    [t.fColor, en ? i.colors.map(colorName).join(', ') : i.color], [t.fType, typeZh(i.type)],
+    [t.fColor, colorField(i.color)], [t.fType, typeZh(i.type)],
     [t.fSource, i.origin || sourceName(i.srcType)], [t.fDate, i.srcDate], [t.fNote, en ? i.noteEn : i.note]].filter(f => f[1]);
   $('dFacts').innerHTML = facts.map(([k, v]) => `<div><dt>${esc(k)}</dt><dd>${esc(v)}</dd></div>`).join('');
   const links = [[t.viewSource, safeUrl(i.srcUrl)], [t.viewPost, safeUrl(i.post)]].filter(l => l[1]);
@@ -208,6 +231,9 @@ function applyLang() {
   for (const el of document.querySelectorAll('[data-t-label]')) el.setAttribute('aria-label', t[el.dataset.tLabel]);
   for (const el of document.querySelectorAll('[data-lang]')) el.hidden = el.dataset.lang !== lang;
   $('langBtn').setAttribute('aria-label', t.switchLabel);
+  if (loadFailed) $('lobbyStats').textContent = t.loadFail;
+  const meta = document.querySelector('meta[name="claude:search"]');
+  if (meta) meta.content = t.search;
 }
 
 function route() {
@@ -252,5 +278,5 @@ addEventListener('claude:export', e => e.detail.setRows('#rack', DATA.items.map(
   選手: i.player, 名稱: i.name, 品牌: i.brand, 款式: i.item, 類型: typeZh(i.type), 出處: i.srcType, 日期: i.srcDate}))));
 
 fetch('data.json', {cache: 'no-cache'}).then(r => r.json()).then(d => { d.items.forEach(i => { i.colors = colorsOf(i); }); d.items.sort(byTypeThenItem); DATA = d; route(); })
-  .catch(() => { $('lobbyStats').textContent = T().loadFail; });
+  .catch(() => { loadFailed = true; $('lobbyStats').textContent = T().loadFail; });
 }
