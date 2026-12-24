@@ -70,9 +70,17 @@ const enItem = i => {
   const words = raw.replace(/T\s*恤/g, ' ').replace(new RegExp(HAN.source, 'g'), ' ')
     .split(/[\s_\[\]()]+/).map(w => w.replace(/^[-.,:;]+|[-.,:;]+$/g, ''))
     .filter(w => w.length > 1 && !/^\d{1,2}$/.test(w));
-  const useful = words.some(w => !COLOR_WORDS.test(w) && (/[A-Za-z]{3}/.test(w) || /\d/.test(w) && /[A-Za-z]/.test(w) || /[\uac00-\ud7af]/.test(w)));
-  return useful ? words.join(' ') : [i.brand, TYPE_NAMES.en[i.type] || TYPE_NAMES.en.Others].filter(Boolean).join(' ');
+  // usable only if a real English word survives (3+ letters, no digits, not just a colour); codes like GN0751 alone don't count
+  const useful = words.some(w => !COLOR_WORDS.test(w) && /[A-Za-z]{3}/.test(w) && !/\d/.test(w));
+  return useful ? words.join(' ') : [enBrand(i.brand), TYPE_NAMES.en[i.type] || TYPE_NAMES.en.Others].filter(Boolean).join(' ');
 };
+// Brand names written with Chinese in Notion: English view shows the English form (data stays as is)
+const BRAND_EN = {'山本耀司': 'Yohji Yamamoto'};
+const enBrand = b => !b || !HAN.test(b) ? b : b
+  .replace(new RegExp(Object.keys(BRAND_EN).join('|'), 'g'), m => BRAND_EN[m])
+  .replace(/\s*[(（][^)）]*[)）]/g, m => HAN.test(m) ? '' : m)
+  .replace(new RegExp(HAN.source, 'g'), '').replace(/\s+/g, ' ').trim();
+const brandOf = i => lang === 'en' ? enBrand(i.brand) : i.brand;
 const cardSub = i => lang === 'en' ? enItem(i) : (i.item || i.name);
 // Display order of types (user's order; 帽 T / 睡衣 / 鞋子 slotted next to their closest neighbours)
 const TYPE_ORDER = ['Outer', 'Tee', 'Sweatshirt', 'Hoodie', 'Shirt', 'Knitwear', 'Pans', 'Pajamas', 'Shoes', 'Accessories', 'Others'];
@@ -194,7 +202,7 @@ function closet(p) {
   $('rack').innerHTML = shown.length ? shown.map(i => `
     <button class="garment" type="button" data-id="${esc(i.id)}">
       <div class="pic">${cover(i) ? `<img data-src="${esc(cover(i))}" alt="${esc(i.name)}">` : ph(i.type)}</div>
-      <div class="cap"><b>${esc(i.brand || T().brandTbc)}</b><small>${esc(cardSub(i))}</small></div>
+      <div class="cap"><b>${esc(brandOf(i) || T().brandTbc)}</b><small>${esc(cardSub(i))}</small></div>
     </button>`).join('') : `<p class="empty">${esc(T().empty)}</p>`;
   loadImgs($('rack'), slug(p.name));
 }
@@ -211,7 +219,7 @@ function openItem(id) {
   const t = T(), en = lang === 'en';
   // English view: the product name (usually English already) is the title; notes show only when an English one exists
   $('dName').textContent = en ? enItem(i) : (short || i.name);
-  const facts = [[t.fBrand, i.brand], [t.fStyle, en ? '' : i.item],
+  const facts = [[t.fBrand, brandOf(i)], [t.fStyle, en ? '' : i.item],
     [t.fColor, colorField(i.color)], [t.fType, typeZh(i.type)],
     [t.fSource, i.origin || sourceName(i.srcType)], [t.fDate, i.srcDate], [t.fNote, en ? i.noteEn : i.note]].filter(f => f[1]);
   $('dFacts').innerHTML = facts.map(([k, v]) => `<div><dt>${esc(k)}</dt><dd>${esc(v)}</dd></div>`).join('');
