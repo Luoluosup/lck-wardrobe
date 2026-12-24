@@ -5,14 +5,14 @@ Usage (GitHub Actions runs this every day):
     NOTION_TOKEN=secret_xxx python3 tools/notion_sync.py _site
 
 Writes _site/index.html, style.css, app.js (copied from site/), data.json and img/.
-Rows whose 狀態 is in build.HIDDEN_STATUS (待審核) are left out. 購買連結 is never published.
+Only rows whose 狀態 is build.PUBLISHED_STATUS (已完成) are published. 購買連結 is never published.
 Extra pictures in extra/<名稱>/ are merged in, the same way build.py does it.
 """
 import hashlib, json, os, shutil, sys, tempfile, time, urllib.error, urllib.request
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
-from build import (HIDDEN_STATUS, LOBBY_ROWS, NOTION_COLORS, PLAYER_COLORS,  # noqa: E402
+from build import (LOBBY_ROWS, NOTION_COLORS, PLAYER_COLORS, PUBLISHED_STATUS,  # noqa: E402
                    clean, save_image)
 
 DATABASE_ID = os.environ.get("NOTION_DATABASE_ID", "1e5344175b7480258099d3b68d316e06")
@@ -114,7 +114,7 @@ def main(out):
     out = Path(out)
     shutil.rmtree(out, ignore_errors=True)
     (out / "img").mkdir(parents=True)
-    for f in ("style.css", "app.js"):
+    for f in ("style.css", "app.js", "og.jpg"):
         shutil.copy(ROOT / "site" / f, out / f)
     # Version the CSS/JS links on every build so browsers never keep an old copy
     ver = time.strftime("%Y%m%d%H%M%S")
@@ -124,13 +124,14 @@ def main(out):
     (out / ".nojekyll").touch()
     tmp = Path(tempfile.mkdtemp())
 
-    items, skipped, failed = [], 0, []
+    items, skipped, failed = [], [], []
     for page in all_rows():
         name = prop(page, "名稱")
         if not name:
             continue
-        if prop(page, "狀態") in HIDDEN_STATUS:
-            skipped += 1
+        status = prop(page, "狀態")
+        if status != PUBLISHED_STATUS:
+            skipped.append(status or "沒填狀態")
             continue
         pid = page["id"].replace("-", "")
         rec = {
@@ -177,8 +178,11 @@ def main(out):
     data = {"players": [{"name": n, "color": NOTION_COLORS[PLAYER_COLORS.get(n, "default")]} for n in players],
             "items": items, "rows": LOBBY_ROWS}
     (out / "data.json").write_text(json.dumps(data, ensure_ascii=False), encoding="utf-8")
-    print(f"{len(items)} 筆上架，{skipped} 筆待審核略過，"
+    print(f"{len(items)} 筆上架，{len(skipped)} 筆未完成略過，"
           f"{sum(len(i['img']) + len(i['src']) for i in items)} 張圖片")
+    if skipped:
+        # Counts only: the logs of a public repository are public
+        print("未上架：" + "、".join(f"{s} {skipped.count(s)} 筆" for s in sorted(set(skipped))))
     for f in failed:
         print("::warning::圖片下載失敗 " + f)
 
