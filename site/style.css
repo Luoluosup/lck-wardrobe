@@ -140,3 +140,7 @@ img{display:block;max-width:100%}
 .door-badge svg{width:28px;height:28px;display:block}
 @media(max-width:600px){.door-badge svg{width:22px;height:22px}}
 html.locked,html.locked body{overflow:hidden;overscroll-behavior:none}
+.top-actions{display:flex;align-items:center;gap:10px}
+.lang{min-height:44px;min-width:44px;padding:0 10px;border:0;background:none;font:500 14px/1 "Outfit","Noto Sans TC",sans-serif;letter-spacing:.08em;color:var(--soft)}
+.lang:hover{color:var(--ink)}
+@media(max-width:420px){.ghost{padding:0 14px}}

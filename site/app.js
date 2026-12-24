@@ -4,9 +4,52 @@ const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt
 const slug = n => n.toLowerCase().replace(/[^a-z0-9]+/g, '-');
 const safeUrl = u => /^https:\/\//i.test(u || '') ? u : '';
 
-const TYPE_ZH = {Tee:'T 恤', Outer:'外套', Sweatshirt:'大學 T', Hoodie:'帽 T', Shirt:'襯衫', Pans:'褲子',
-  Accessories:'飾品', Shoes:'鞋子', Others:'其他', Knitwear:'針織衣', Pajamas:'睡衣'};
-const typeZh = t => TYPE_ZH[t] || t || '其他';
+// ---- Language: 中文 / English. Choice is remembered; first visit follows ?lang= or the browser language.
+const STRINGS = {
+  zh: {
+    title: 'LCK 同款衣櫃', brand: 'LCK 同款衣櫃', submit: '提供同款線索', switchTo: 'EN', switchLabel: 'Switch to English',
+    eyebrow: 'OFF-DUTY LOCKER', hall: 'LCK 場外裝備欄', loading: '正在整理衣櫃…', lead: '挑一座衣櫃，看看選手下班後穿什麼。',
+    loadFail: '衣櫃資料讀取失敗，請重新整理。', back: '← 回衣櫃大廳', closet: n => `${n} 的場外裝備欄`,
+    wardrobeLabel: (n, k) => `${n} 的衣櫃，${k} 件`, typeFilter: '依品項類型篩選', colorFilter: '依顏色篩選',
+    all: '全部', allColors: '所有顏色', colorIs: c => '顏色：' + c, brandTbc: '品牌確認中',
+    empty: '這個條件下還沒有收錄，換個篩選看看？', spotted: '來源畫面', item: '同款單品',
+    fBrand: '品牌', fStyle: '款式', fColor: '顏色', fType: '類型', fSource: '出處', fDate: '出處日期', fNote: '備註',
+    viewSource: '看來源', viewPost: '看整理貼文', close: '關閉', toTop: '回到頁面頂部',
+    foot: '不定期更新選手私服資訊，由粉絲非營利整理，資料與圖片僅供同款參考，有誤也歡迎指正。', disclaimer: '免責聲明', contact: '聯繫我們：Threads',
+  },
+  en: {
+    title: 'LCK Wardrobe', brand: 'LCK Wardrobe', submit: 'Share a find', switchTo: '中文', switchLabel: '切換成中文',
+    eyebrow: 'OFF-DUTY LOCKER', hall: 'LCK Off-Duty Locker', loading: 'Tidying up the wardrobes…', lead: 'Pick a wardrobe and see what the players wear off duty.',
+    loadFail: "Couldn't load the wardrobes. Please refresh the page.", back: '← Back to the lobby', closet: n => `${n}'s Off-Duty Locker`,
+    wardrobeLabel: (n, k) => `${n}'s wardrobe, ${k} items`, typeFilter: 'Filter by type', colorFilter: 'Filter by colour',
+    all: 'All', allColors: 'All colours', colorIs: c => 'Colour: ' + c, brandTbc: 'Brand TBC',
+    empty: 'Nothing here yet. Try another filter?', spotted: 'Spotted in', item: 'The item',
+    fBrand: 'Brand', fStyle: 'Style', fColor: 'Colour', fType: 'Type', fSource: 'Source', fDate: 'Date', fNote: 'Note',
+    viewSource: 'View source', viewPost: 'View post', close: 'Close', toTop: 'Back to top',
+    foot: "Players' off-duty outfits, updated now and then by fans on a non-profit basis. Info and pictures are for reference only; corrections are always welcome.", disclaimer: 'Disclaimer', contact: 'Contact: Threads',
+  },
+};
+const TYPE_NAMES = {
+  zh: {Tee:'T 恤', Outer:'外套', Sweatshirt:'大學 T', Hoodie:'帽 T', Shirt:'襯衫', Pans:'褲子',
+       Accessories:'飾品', Shoes:'鞋子', Others:'其他', Knitwear:'針織衣', Pajamas:'睡衣'},
+  en: {Tee:'Tees', Outer:'Outerwear', Sweatshirt:'Sweatshirts', Hoodie:'Hoodies', Shirt:'Shirts', Pans:'Pants',
+       Accessories:'Accessories', Shoes:'Shoes', Others:'Other', Knitwear:'Knitwear', Pajamas:'Pajamas'},
+};
+const COLOR_EN = {'黑':'Black', '白':'White', '米／卡其':'Beige / Khaki', '灰':'Grey', '藍':'Blue', '綠':'Green',
+  '紅':'Red', '棕':'Brown', '粉':'Pink', '黃':'Yellow'};
+const SOURCE_EN = {'直播':'Livestream', '選手社群':"Player's social media", '官方社群':'Official social media',
+  '官方影片':'Official video', '官方活動':'Official event', '飯拍':'Fan photo'};
+const pickLang = () => {
+  const q = new URLSearchParams(location.search).get('lang');
+  if (q === 'en' || q === 'zh') return q;
+  try { const saved = localStorage.getItem('lang'); if (saved === 'en' || saved === 'zh') return saved; } catch (e) {}
+  return /^zh/i.test(navigator.language || '') ? 'zh' : 'en';
+};
+let lang = pickLang();
+const T = () => STRINGS[lang];
+const typeZh = t => TYPE_NAMES[lang][t] || t || TYPE_NAMES[lang].Others;
+const colorName = c => lang === 'en' ? (COLOR_EN[c] || c) : c;
+const sourceName = s => lang === 'en' ? (SOURCE_EN[s] || s) : s;
 // Display order of types (user's order; 帽 T / 睡衣 / 鞋子 slotted next to their closest neighbours)
 const TYPE_ORDER = ['Outer', 'Tee', 'Sweatshirt', 'Hoodie', 'Shirt', 'Knitwear', 'Pans', 'Pajamas', 'Shoes', 'Accessories', 'Others'];
 const typeRank = t => { const n = TYPE_ORDER.indexOf(t || 'Others'); return n < 0 ? TYPE_ORDER.length - 1 : n; };
@@ -92,7 +135,7 @@ function lobby() {
   const {players, items} = DATA;
   const rows = (DATA.rows || [players.map(p => p.name)])
     .map(r => r.map(n => players.find(p => p.name === n)).filter(Boolean));
-  $('lobbyStats').textContent = '挑一座衣櫃，看看選手下班後穿什麼。';
+  $('lobbyStats').textContent = T().lead;
   const card = p => {
     const mine = items.filter(i => i.player === p.name);
     const peek = mine.filter(cover).slice(0, 6);
@@ -100,7 +143,7 @@ function lobby() {
     const strip = peek.map(i => `<img data-src="${esc(cover(i))}" alt="">`).join('');
     const inside = peek.length ? `<div class="track" style="--dur:${peek.length * 2.8}s">${strip}${strip}</div>`
                                : mine.slice(0, 3).map(i => ph(i.type)).join('');
-    return `<a class="wardrobe" href="#${esc(slug(p.name))}" aria-label="${esc(p.name)} 的衣櫃，${mine.length} 件">
+    return `<a class="wardrobe" href="#${esc(slug(p.name))}" aria-label="${esc(T().wardrobeLabel(p.name, mine.length))}">
       <div class="cab"><span class="plate"><span>${esc(p.name)}</span></span>
         <div class="inside">${inside}</div>
         <div class="doors"><span class="door l"></span><span class="door r">${badge(p.name)}</span></div>
@@ -117,18 +160,18 @@ function closet(p) {
   if (filter !== 'all' && !types.includes(filter)) filter = 'all';
   const colors = COLORS.map(c => c[0]).filter(c => mine.some(i => i.colors.includes(c)));
   if (cfilter !== 'all' && !colors.includes(cfilter)) cfilter = 'all';
-  $('closetName').innerHTML = `<span>${esc(p.name)} 的場外裝備欄</span>`;
-  $('chips').innerHTML = [['all', '全部'], ...types.map(t => [t, typeZh(t)])]
+  $('closetName').innerHTML = `<span>${esc(T().closet(p.name))}</span>`;
+  $('chips').innerHTML = [['all', T().all], ...types.map(t => [t, typeZh(t)])]
     .map(([v, l]) => `<button class="chip" type="button" data-type="${esc(v)}" aria-pressed="${v === filter}">${esc(l)}</button>`).join('');
-  $('colorChips').innerHTML = colors.length ? [['all', '所有顏色'], ...colors.map(c => [c, c])]
+  $('colorChips').innerHTML = colors.length ? [['all', T().allColors], ...colors.map(c => [c, colorName(c)])]
     .map(([v, l]) => `<button class="dot${v === 'all' ? ' all' : ''}" type="button" data-color="${esc(v)}" aria-pressed="${v === cfilter}" aria-label="${esc(l)}" title="${esc(l)}"${v === 'all' ? '' : ` style="--c:${swatch(v)}"`}></button>`).join('')
-    + `<span class="dot-label">${esc(cfilter === 'all' ? '所有顏色' : '顏色：' + cfilter)}</span>` : '';
+    + `<span class="dot-label">${esc(cfilter === 'all' ? T().allColors : T().colorIs(colorName(cfilter)))}</span>` : '';
   const shown = mine.filter(i => (filter === 'all' || i.type === filter) && (cfilter === 'all' || i.colors.includes(cfilter)));
   $('rack').innerHTML = shown.length ? shown.map(i => `
     <button class="garment" type="button" data-id="${esc(i.id)}">
       <div class="pic">${cover(i) ? `<img data-src="${esc(cover(i))}" alt="${esc(i.name)}">` : ph(i.type)}</div>
-      <div class="cap"><b>${esc(i.brand || '品牌確認中')}</b><small>${esc(i.item || i.name)}</small></div>
-    </button>`).join('') : '<p class="empty">這個條件下還沒有收錄，換個篩選看看？</p>';
+      <div class="cap"><b>${esc(i.brand || T().brandTbc)}</b><small>${esc(i.item || i.name)}</small></div>
+    </button>`).join('') : `<p class="empty">${esc(T().empty)}</p>`;
   loadImgs($('rack'), slug(p.name));
 }
 
@@ -141,15 +184,29 @@ function openItem(id) {
   $('dPlayer').textContent = i.player;
   // The player's name is already shown above, so drop it from the start of the item name
   const short = i.name.replace(new RegExp('^\\s*' + i.player.replace(/[.*+?^${}()|[\]\\]/g, '\\$&') + '\\s+', 'i'), '').trim();
-  $('dName').textContent = short || i.name;
-  const facts = [['品牌', i.brand], ['款式', i.item], ['顏色', i.color], ['類型', typeZh(i.type)],
-    ['出處', i.origin || i.srcType], ['出處日期', i.srcDate], ['備註', i.note]].filter(f => f[1]);
+  const t = T(), en = lang === 'en';
+  // English view: the product name (usually English already) is the title; notes show only when an English one exists
+  $('dName').textContent = en ? (i.item || short || i.name) : (short || i.name);
+  const facts = [[t.fBrand, i.brand], [t.fStyle, en ? '' : i.item],
+    [t.fColor, en ? i.colors.map(colorName).join(', ') : i.color], [t.fType, typeZh(i.type)],
+    [t.fSource, i.origin || sourceName(i.srcType)], [t.fDate, i.srcDate], [t.fNote, en ? i.noteEn : i.note]].filter(f => f[1]);
   $('dFacts').innerHTML = facts.map(([k, v]) => `<div><dt>${esc(k)}</dt><dd>${esc(v)}</dd></div>`).join('');
-  const links = [['看來源', safeUrl(i.srcUrl)], ['看整理貼文', safeUrl(i.post)]].filter(l => l[1]);
+  const links = [[t.viewSource, safeUrl(i.srcUrl)], [t.viewPost, safeUrl(i.post)]].filter(l => l[1]);
   $('dLinks').innerHTML = links.map(([l, u]) => `<a href="${esc(u)}" target="_blank" rel="noopener">${esc(l)} ↗</a>`).join('');
   loadImgs($('detail'), slug(i.player));
   document.documentElement.classList.add('locked');   // keep the page behind still while the item is open
   $('detail').showModal();
+}
+
+// Text written in the page itself: elements carry data-t="key"; the disclaimer has one block per language
+function applyLang() {
+  const t = T();
+  document.documentElement.lang = lang === 'en' ? 'en' : 'zh-Hant';
+  document.title = t.title;
+  for (const el of document.querySelectorAll('[data-t]')) el.textContent = t[el.dataset.t];
+  for (const el of document.querySelectorAll('[data-t-label]')) el.setAttribute('aria-label', t[el.dataset.tLabel]);
+  for (const el of document.querySelectorAll('[data-lang]')) el.hidden = el.dataset.lang !== lang;
+  $('langBtn').setAttribute('aria-label', t.switchLabel);
 }
 
 function route() {
@@ -162,6 +219,14 @@ function route() {
   if (p) closet(p); else if (!about) lobby();
   scrollTo(0, 0);
 }
+
+$('langBtn').addEventListener('click', () => {
+  lang = lang === 'en' ? 'zh' : 'en';
+  try { localStorage.setItem('lang', lang); } catch (e) {}
+  applyLang();
+  if (DATA.players.length) { const y = scrollY; route(); scrollTo(0, y); }
+});
+applyLang();
 
 $('chips').addEventListener('click', e => {
   const b = e.target.closest('.chip'); if (!b) return;
@@ -186,5 +251,5 @@ addEventListener('claude:export', e => e.detail.setRows('#rack', DATA.items.map(
   選手: i.player, 名稱: i.name, 品牌: i.brand, 款式: i.item, 類型: typeZh(i.type), 出處: i.srcType, 日期: i.srcDate}))));
 
 fetch('data.json', {cache: 'no-cache'}).then(r => r.json()).then(d => { d.items.forEach(i => { i.colors = colorsOf(i); }); d.items.sort(byTypeThenItem); DATA = d; route(); })
-  .catch(() => { $('lobbyStats').textContent = '衣櫃資料讀取失敗，請重新整理。'; });
+  .catch(() => { $('lobbyStats').textContent = T().loadFail; });
 }

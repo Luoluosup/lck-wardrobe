@@ -11,16 +11,19 @@
 </head>
 <body>
 <header class="top">
-  <a class="brand" href="#">LCK 同款衣櫃</a>
-  <a id="submitBtn" class="ghost" href="https://tally.so/r/Eq17RB" target="_blank" rel="noopener">提供同款線索</a>
+  <a class="brand" href="#" data-t="brand">LCK 同款衣櫃</a>
+  <div class="top-actions">
+    <button id="langBtn" class="lang" type="button" data-t="switchTo">EN</button>
+    <a id="submitBtn" class="ghost" href="https://tally.so/r/Eq17RB" target="_blank" rel="noopener" data-t="submit">提供同款線索</a>
+  </div>
 </header>
 
 <main id="lobby" class="view">
   <section class="hall">
     <div class="hall-head">
-      <p class="eyebrow">OFF-DUTY LOCKER</p>
-      <h1>LCK 場外裝備欄</h1>
-      <p id="lobbyStats">正在整理衣櫃…</p>
+      <p class="eyebrow" data-t="eyebrow">OFF-DUTY LOCKER</p>
+      <h1 data-t="hall">LCK 場外裝備欄</h1>
+      <p id="lobbyStats" data-t="loading">正在整理衣櫃…</p>
     </div>
     <div id="wardrobes" class="wardrobes"></div>
   </section>
@@ -28,10 +31,10 @@
 
 <main id="closet" class="view" hidden>
   <section id="closetHead" class="closet-head">
-    <a class="back" href="#">← 回衣櫃大廳</a>
+    <a class="back" href="#" data-t="back">← 回衣櫃大廳</a>
     <h1 id="closetName"></h1>
-    <div id="chips" class="chips tabs" role="group" aria-label="依品項類型篩選"></div>
-    <div id="colorChips" class="dots" role="group" aria-label="依顏色篩選"></div>
+    <div id="chips" class="chips tabs" role="group" data-t-label="typeFilter" aria-label="依品項類型篩選"></div>
+    <div id="colorChips" class="dots" role="group" data-t-label="colorFilter" aria-label="依顏色篩選"></div>
   </section>
   <section class="rack-wrap">
     <div id="rack" class="rack"></div>
@@ -40,7 +43,8 @@
 
 <main id="about" class="view" hidden>
   <section class="notice">
-    <a class="back" href="#">← 回衣櫃大廳</a>
+    <a class="back" href="#" data-t="back">← 回衣櫃大廳</a>
+    <div data-lang="zh">
     <h1>免責聲明</h1>
     <p>LCK 同款衣櫃由粉絲自發整理、分享的網站，不是 LCK、各戰隊、選手或品牌的官方網站，並無合作關係。</p>
     <h2>非營利</h2>
@@ -54,25 +58,41 @@
     <h2>選手收錄與協作</h2>
     <p>目前大廳列出的選手，是過往整理得比較多、累積資料也比較完整的名單。如果有其他選手的粉絲也想一起幫自家選手建檔，非常歡迎透過 <a href="https://www.threads.com/@luoluo_sup" target="_blank" rel="noopener">Threads</a> 聯繫，大家一起蓋衣櫃、協作更新資料庫！</p>
     <p class="contact">所有問題都歡迎聯繫 Threads <a href="https://www.threads.com/@luoluo_sup" target="_blank" rel="noopener">@Luoluo_sup</a></p>
+    </div>
+    <div data-lang="en" hidden>
+    <h1>Disclaimer</h1>
+    <p>LCK Wardrobe is a fan-made site for sharing outfit finds. It is not an official site of the LCK, any team, player or brand, and has no partnership with them.</p>
+    <h2>Non-profit</h2>
+    <p>This site sells nothing, charges nothing, and carries no shopping or affiliate links.</p>
+    <h2>No guarantee of accuracy</h2>
+    <p>Matches are worked out by comparing livestreams, social media posts and event footage, so the brand, style or colour may be wrong, and items may be sold out or discontinued. Please check the brand's official information.</p>
+    <h2>Pictures and content</h2>
+    <p>Copyright in all footage and product pictures belongs to its owners; they are used here only to identify the items. If you own any of them and would like them removed, let us know and we will take care of it quickly.</p>
+    <h2>Corrections welcome</h2>
+    <p>Spotted a mistake or found a new match? Tell us through "<a href="https://tally.so/r/Eq17RB" target="_blank" rel="noopener">Share a find</a>", and we will add it to the wardrobe after review.</p>
+    <h2>Players and collaboration</h2>
+    <p>The players in the lobby are the ones we have collected the most on so far. If you are a fan of another player and would like to help build their wardrobe, we would love to hear from you on <a href="https://www.threads.com/@luoluo_sup" target="_blank" rel="noopener">Threads</a>. Let's build more wardrobes together!</p>
+    <p class="contact">For any questions, reach us on Threads <a href="https://www.threads.com/@luoluo_sup" target="_blank" rel="noopener">@Luoluo_sup</a></p>
+    </div>
   </section>
 </main>
 
 <footer class="foot">
-  <p>不定期更新選手私服資訊，由粉絲非營利整理，資料與圖片僅供同款參考，有誤也歡迎指正。 <a href="#about">免責聲明</a></p>
-  <p>聯繫我們：Threads <a href="https://www.threads.com/@luoluo_sup" target="_blank" rel="noopener">@Luoluo_sup</a></p>
+  <p><span data-t="foot">不定期更新選手私服資訊，由粉絲非營利整理，資料與圖片僅供同款參考，有誤也歡迎指正。</span> <a href="#about" data-t="disclaimer">免責聲明</a></p>
+  <p><span data-t="contact">聯繫我們：Threads</span> <a href="https://www.threads.com/@luoluo_sup" target="_blank" rel="noopener">@Luoluo_sup</a></p>
 </footer>
 
-<button id="toTop" class="to-top" type="button" aria-label="回到頁面頂部" hidden>↑</button>
+<button id="toTop" class="to-top" type="button" data-t-label="toTop" aria-label="回到頁面頂部" hidden>↑</button>
 
 <dialog id="detail" class="sheet" aria-labelledby="dName">
-  <button class="close" type="button" data-close aria-label="關閉">×</button>
+  <button class="close" type="button" data-close data-t-label="close" aria-label="關閉">×</button>
   <div class="compare">
     <figure>
-      <figcaption>來源畫面</figcaption>
+      <figcaption data-t="spotted">來源畫面</figcaption>
       <div id="dSrc" class="shots"></div>
     </figure>
     <figure>
-      <figcaption>同款單品</figcaption>
+      <figcaption data-t="item">同款單品</figcaption>
       <div id="dImg" class="shots"></div>
     </figure>
   </div>

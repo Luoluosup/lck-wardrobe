@@ -139,7 +139,7 @@ def main(out):
             "type": prop(page, "品項類型"),
             "srcType": prop(page, "來源類型"), "srcDate": prop(page, "來源日期"),
             "srcUrl": prop(page, "來源連結"), "post": prop(page, "社群貼文"),
-            "note": prop(page, "備註"), "color": prop(page, "顏色"), "src": [], "img": [],
+            "note": prop(page, "備註"), "noteEn": prop(page, "英文備註"), "color": prop(page, "顏色"), "src": [], "img": [],
         }
         sources = page_images(page["id"])
         rec["origin"] = sources["origin"]
