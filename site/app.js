@@ -207,9 +207,23 @@ function closet(p) {
   loadImgs($('rack'), slug(p.name));
 }
 
-function openItem(id) {
-  const i = DATA.items.find(x => x.id === id);
-  if (!i) return;
+// Each item has its own address, #<player>/<last 8 characters of its id>, so it can be shared
+// and the phone's Back button closes the item instead of leaving the wardrobe.
+const itemKey = i => i.id.slice(-8);
+const parseHash = () => {
+  let h = location.hash.slice(1);
+  try { h = decodeURIComponent(h); } catch (e) {}
+  const [page, key] = h.split('/');
+  const player = DATA.players.find(x => slug(x.name) === page);
+  return {page, player, item: player && key ? DATA.items.find(i => i.player === player.name && itemKey(i) === key) : undefined};
+};
+function syncItem() {
+  const {item} = parseHash();
+  if (item) openItem(item);
+  else if ($('detail').open) $('detail').close();
+}
+
+function openItem(i) {
   const shots = (list, t) => list.length ? list.map(s => `<img data-src="${esc(s)}" alt="">`).join('') : ph(t);
   $('dSrc').innerHTML = shots(i.src, i.type);
   $('dImg').innerHTML = shots(i.img, i.type);
@@ -227,7 +241,8 @@ function openItem(id) {
   $('dLinks').innerHTML = links.map(([l, u]) => `<a href="${esc(u)}" target="_blank" rel="noopener">${esc(l)} ↗</a>`).join('');
   loadImgs($('detail'), slug(i.player));
   document.documentElement.classList.add('locked');   // keep the page behind still while the item is open
-  $('detail').showModal();
+  if (!$('detail').open) $('detail').showModal();
+  $('detail').scrollTop = 0;
 }
 
 // Text written in the page itself: elements carry data-t="key"; the disclaimer has one block per language
@@ -244,15 +259,17 @@ function applyLang() {
   if (meta) meta.content = t.search;
 }
 
+let shownPage = '';   // the wardrobe on screen, '' for the lobby and the disclaimer
 function route() {
-  const h = decodeURIComponent(location.hash.slice(1));
-  const p = DATA.players.find(x => slug(x.name) === h);
-  const about = h === 'about';
+  const {page, player: p} = parseHash();
+  const about = page === 'about';
+  shownPage = p ? page : '';
   $('lobby').hidden = !!p || about;
   $('closet').hidden = !p;
   $('about').hidden = !about;
   if (p) closet(p); else if (!about) lobby();
   scrollTo(0, 0);
+  syncItem();
 }
 
 $('langBtn').addEventListener('click', () => {
@@ -274,14 +291,28 @@ $('colorChips').addEventListener('click', e => {
 addEventListener('scroll', () => { $('toTop').hidden = scrollY < 600; }, {passive: true});
 $('toTop').addEventListener('click', () => scrollTo({top: 0, behavior: 'smooth'}));
 $('rack').addEventListener('click', e => {
-  const g = e.target.closest('.garment'); if (g) openItem(g.dataset.id);
+  const g = e.target.closest('.garment'); if (!g) return;
+  const i = DATA.items.find(x => x.id === g.dataset.id); if (!i) return;
+  history.pushState({item: true}, '', `#${slug(i.player)}/${itemKey(i)}`);
+  openItem(i);
 });
 document.addEventListener('click', e => {
   if (e.target.closest('[data-close]')) e.target.closest('dialog').close();
   else if (e.target.tagName === 'DIALOG') e.target.close();   // click on backdrop
 });
-$('detail').addEventListener('close', () => document.documentElement.classList.remove('locked'));
-addEventListener('hashchange', () => { filter = 'all'; cfilter = 'all'; route(); });
+$('detail').addEventListener('close', () => {
+  document.documentElement.classList.remove('locked');
+  const {page, item} = parseHash();
+  if (!item) return;                                   // closed by Back: the address has already changed
+  if (history.state && history.state.item) history.back();
+  else history.replaceState(null, '', '#' + page);     // opened from a shared link: stay in this wardrobe
+});
+addEventListener('hashchange', () => {
+  const {page, player} = parseHash();
+  // Opening or closing an item in the same wardrobe keeps the filters and the scroll position
+  if (player && page === shownPage) return syncItem();
+  filter = 'all'; cfilter = 'all'; route();
+});
 addEventListener('claude:export', e => e.detail.setRows('#rack', DATA.items.map(i => ({
   選手: i.player, 名稱: i.name, 品牌: i.brand, 款式: i.item, 類型: typeZh(i.type), 出處: i.srcType, 日期: i.srcDate}))));
 

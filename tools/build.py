@@ -30,8 +30,8 @@ PLAYER_COLORS = {
     "Deft": "blue", "Lehends": "pink",
 }
 
-# Rows whose 狀態 is one of these stay off the site (e.g. public submissions awaiting review).
-HIDDEN_STATUS = {"待審核"}
+# Only rows with this 狀態 go on the site; 待審核, 待查找 and rows with no 狀態 stay off.
+PUBLISHED_STATUS = "已完成"
 
 # Lobby layout chosen by the owner: one list per row, left to right. Players not listed stay hidden.
 LOBBY_ROWS = [
@@ -153,7 +153,7 @@ def main(src, site):
     items, missing = [], []
     for r in rows:
         name = clean(r.get("名稱"))
-        if not name or clean(r.get("狀態")) in HIDDEN_STATUS:
+        if not name or clean(r.get("狀態")) != PUBLISHED_STATUS:
             continue
         md = md_by_title.get(tkey(name))
         pid = page_id(md.name) if md else hashlib.md5(name.encode()).hexdigest()
