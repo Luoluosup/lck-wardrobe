@@ -108,7 +108,8 @@ img{display:block;max-width:100%}
 .facts dt{font-size:13px;color:var(--soft)}
 .facts dd{margin:2px 0 0;font-weight:500;overflow-wrap:anywhere}
 .links{display:flex;flex-wrap:wrap;gap:10px;margin:20px 0 0}
-.links a{display:inline-flex;align-items:center;min-height:44px;padding:0 16px;border-radius:999px;border:1px solid var(--ink);text-decoration:none;font-weight:700;font-size:14px}
+.links a,.links button{display:inline-flex;align-items:center;min-height:44px;padding:0 16px;border-radius:999px;border:1px solid var(--ink);text-decoration:none;font-weight:700;font-size:14px}
+.links button{background:none}
 @media(max-width:600px){.compare{grid-template-columns:minmax(0,1fr)}.row .wardrobe{flex-basis:140px}.rack{grid-template-columns:repeat(2,minmax(0,1fr))}.chips.tabs{gap:12px;flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none}.chips.tabs::-webkit-scrollbar{display:none}.tabs .chip{flex:none;font-size:14px}.dots{gap:4px}}
 
 .foot{padding:24px max(16px,calc((100% - 1240px)/2));color:var(--soft);font-size:13px;border-top:1px solid var(--line)}

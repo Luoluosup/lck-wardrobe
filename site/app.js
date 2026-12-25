@@ -14,7 +14,7 @@ const STRINGS = {
     all: '全部', allColors: '所有顏色', colorIs: c => '顏色：' + c, brandTbc: '品牌確認中',
     empty: '這個條件下還沒有收錄，換個篩選看看？', spotted: '來源畫面', item: '同款單品',
     fBrand: '品牌', fStyle: '款式', fColor: '顏色', fType: '類型', fSource: '出處', fDate: '出處日期', fNote: '備註',
-    viewSource: '看來源', viewPost: '看整理貼文', close: '關閉', toTop: '回到頁面頂部',
+    viewSource: '看來源', viewPost: '看整理貼文', share: '分享這件', copied: '已複製連結', close: '關閉', toTop: '回到頁面頂部',
     search: 'LCK 職業選手日常穿搭的同款資料庫網站。首頁是一座擺滿衣櫃的大廳，每個衣櫃掛著選手名牌，點進去可以看該選手穿過的衣服，再點單品就能看到來源畫面對照、品牌、款式與出處。類似時尚型錄、明星同款圖鑑。',
     foot: '不定期更新選手私服資訊，由粉絲非營利整理，資料與圖片僅供同款參考，有誤也歡迎指正。', disclaimer: '免責聲明', contact: '聯繫我們：Threads',
   },
@@ -26,7 +26,7 @@ const STRINGS = {
     all: 'All', allColors: 'All colours', colorIs: c => 'Colour: ' + c, brandTbc: 'Brand TBC',
     empty: 'Nothing here yet. Try another filter?', spotted: 'Source photo', item: 'The matching item',
     fBrand: 'Brand', fStyle: 'Style', fColor: 'Colour', fType: 'Type', fSource: 'Source', fDate: 'Date', fNote: 'Note',
-    viewSource: 'View source', viewPost: 'View the write-up', close: 'Close', toTop: 'Back to top',
+    viewSource: 'View source', viewPost: 'View the write-up', share: 'Share this item', copied: 'Link copied', close: 'Close', toTop: 'Back to top',
     search: "A fan-made catalogue of the off-duty outfits LCK pro players wear. The home page is a lobby of wardrobes, one per player with a nameplate; open one to browse that player's clothes, then open an item to compare the source photo with the matching product, its brand, style and source.",
     foot: "Players' off-duty outfits, updated now and then by fans on a non-profit basis. Info and pictures are for reference only; corrections are always welcome.", disclaimer: 'Disclaimer', contact: 'Contact: Threads',
   },
@@ -223,6 +223,33 @@ function syncItem() {
   else if ($('detail').open) $('detail').close();
 }
 
+// Share one item: the system share sheet on phones, otherwise copy its link. Never touches the page's own address.
+const itemUrl = i => `${location.origin}${location.pathname}?lang=${lang}#${slug(i.player)}/${itemKey(i)}`;
+async function copyText(text) {
+  try { await navigator.clipboard.writeText(text); return true; } catch (e) {}
+  // Older browsers: copy from a hidden field, placed inside the open dialog because the page behind it is inert
+  const box = Object.assign(document.createElement('textarea'), {value: text, readOnly: true});
+  box.style.cssText = 'position:fixed;top:0;left:0;opacity:0';
+  const back = document.activeElement;
+  $('detail').append(box); box.select();
+  let ok = false;
+  try { ok = document.execCommand('copy'); } catch (e) {}
+  box.remove(); if (back) back.focus({preventScroll: true});
+  return ok;
+}
+async function shareItem(btn) {
+  const i = DATA.items.find(x => x.id === btn.dataset.share); if (!i) return;
+  const url = itemUrl(i);
+  if (navigator.share && matchMedia('(pointer: coarse)').matches) {
+    try { await navigator.share({title: $('dName').textContent, url}); return; }
+    catch (e) { if (e.name === 'AbortError') return; }   // cancelled by the visitor: nothing to do
+  }
+  if (!await copyText(url)) { prompt(T().share, url); return; }
+  btn.textContent = T().copied;
+  clearTimeout(btn.timer);
+  btn.timer = setTimeout(() => { btn.textContent = T().share; }, 1800);
+}
+
 function openItem(i) {
   const shots = (list, t) => list.length ? list.map(s => `<img data-src="${esc(s)}" alt="">`).join('') : ph(t);
   $('dSrc').innerHTML = shots(i.src, i.type);
@@ -238,7 +265,8 @@ function openItem(i) {
     [t.fSource, i.origin || sourceName(i.srcType)], [t.fDate, i.srcDate], [t.fNote, en ? i.noteEn : i.note]].filter(f => f[1]);
   $('dFacts').innerHTML = facts.map(([k, v]) => `<div><dt>${esc(k)}</dt><dd>${esc(v)}</dd></div>`).join('');
   const links = [[t.viewSource, safeUrl(i.srcUrl)], [t.viewPost, safeUrl(i.post)]].filter(l => l[1]);
-  $('dLinks').innerHTML = links.map(([l, u]) => `<a href="${esc(u)}" target="_blank" rel="noopener">${esc(l)} ↗</a>`).join('');
+  $('dLinks').innerHTML = links.map(([l, u]) => `<a href="${esc(u)}" target="_blank" rel="noopener">${esc(l)} ↗</a>`).join('')
+    + `<button type="button" data-share="${esc(i.id)}">${esc(t.share)}</button>`;
   loadImgs($('detail'), slug(i.player));
   document.documentElement.classList.add('locked');   // keep the page behind still while the item is open
   if (!$('detail').open) $('detail').showModal();
@@ -287,6 +315,9 @@ $('chips').addEventListener('click', e => {
 $('colorChips').addEventListener('click', e => {
   const b = e.target.closest('[data-color]'); if (!b) return;
   cfilter = b.dataset.color; route();
+});
+$('dLinks').addEventListener('click', e => {
+  const b = e.target.closest('[data-share]'); if (b) shareItem(b);
 });
 addEventListener('scroll', () => { $('toTop').hidden = scrollY < 600; }, {passive: true});
 $('toTop').addEventListener('click', () => scrollTo({top: 0, behavior: 'smooth'}));
